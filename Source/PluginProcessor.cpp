@@ -870,7 +870,19 @@ void InhaleProcessor::setStateInformation (const void* data, int sizeInBytes)
     // Los parámetros se restauran al momento, desde cualquier hilo: el DAW puede leerlos justo después.
     applyingPreset = true;
     if (const auto params = root.getChildWithName (apvts.state.getType()); params.isValid())
+    {
         apvts.replaceState (params);
+
+        // Un interruptor guarda el valor tal cual le llega (0.3 = apagado). Si el estado dice "apagado",
+        // replaceState no lo toca y el DAW seguiría viendo 0.3: se deja en el valor exacto.
+        for (auto* p : getParameters())
+            if (auto* rp = dynamic_cast<juce::RangedAudioParameter*> (p))
+            {
+                const float exact = rp->convertTo0to1 (apvts.getRawParameterValue (rp->paramID)->load());
+                if (std::abs (rp->getValue() - exact) > 1.0e-6f)
+                    rp->setValueNotifyingHost (exact);
+            }
+    }
     applyingPreset = false;
     presetModified.store ((bool) ui.getProperty ("modified", false));
 

@@ -120,7 +120,8 @@ jobs:
             if $PV --strictness-level 10 --validate-in-process --timeout-ms 300000 "$p" > "pv-$name.txt" 2>&1; then
               echo "OK: $name"; tail -3 "pv-$name.txt"
             else
-              python3 -c 'import sys; t=open(sys.argv[2],errors="replace").read()[-8000:]; print("::error title="+sys.argv[1]+"::"+t.replace("%","%25").replace("\r","").replace("\n","%0A"))' "pluginval $name" "pv-$name.txt"
+              grep -E '!!! Test|FAILED' "pv-$name.txt" | sed "s/^/::error title=pluginval $name::/" || true
+              tail -40 "pv-$name.txt"
               status=1
             fi
           done
@@ -186,7 +187,10 @@ jobs:
           Expand-Archive pluginval.zip -DestinationPath pv
           $p = Start-Process -FilePath pv\pluginval.exe -ArgumentList '--strictness-level','10','--validate-in-process','--timeout-ms','300000',"`"$env:CommonProgramFiles\VST3\INHALE.vst3`"" -Wait -PassThru -NoNewWindow -RedirectStandardOutput pv.txt
           Get-Content pv.txt -Tail 30
-          if ($p.ExitCode -ne 0) { throw "pluginval falló ($($p.ExitCode))" }
+          if ($p.ExitCode -ne 0) {
+            Select-String -Path pv.txt -Pattern '!!! Test|FAILED' | ForEach-Object { Write-Host "::error title=pluginval INHALE.vst3::$($_.Line)" }
+            throw "pluginval falló ($($p.ExitCode))"
+          }
 
       - name: Probar el desinstalador
         shell: pwsh

@@ -321,6 +321,21 @@ void testProcessor()
         check (true, "borrar el plugin con un estado pendiente");
     }
 
+    {
+        // como pluginval: valores al azar (un interruptor en 0.3 sigue "apagado"), restaurar, y todo vuelve exacto
+        juce::MemoryBlock s0;
+        other.getStateInformation (s0);
+        std::vector<float> saved;
+        for (auto* p : other.getParameters()) saved.push_back (p->getValue());
+        juce::Random rnd (7);
+        for (auto* p : other.getParameters()) p->setValue (rnd.nextFloat());
+        other.setStateInformation (s0.getData(), (int) s0.getSize());
+        float worst = 0.0f;
+        for (size_t i = 0; i < saved.size(); ++i)
+            worst = juce::jmax (worst, std::abs (other.getParameters()[(int) i]->getValue() - saved[i]));
+        check (worst < 1.0e-5f, "cada parámetro vuelve a su valor exacto (diferencia " + juce::String (worst) + ")");
+    }
+
     // exportar
     const auto tmp = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("inhale-test-swell.wav");
     proc.renderNow();
