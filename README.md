@@ -71,10 +71,10 @@ y `installer/windows/inhale.iss` con Inno Setup 6 en Windows (ver los comentario
 
 ## Publicar una versión
 
-1. Cambia la versión en `CMakeLists.txt` (`project(Inhale VERSION x.y.z)`).
-2. Crea y sube una etiqueta: `git tag v0.1.0 && git push origin v0.1.0`.
-3. GitHub Actions compila, prueba los dos instaladores (instala, valida con pluginval y auval, desinstala)
-   y publica una Release con el .dmg, el .pkg y el .exe.
+1. Cambia la versión en `CMakeLists.txt` (`project(Inhale VERSION x.y.z)`) y sube el cambio a la rama principal.
+2. GitHub Actions compila, prueba los dos instaladores (instala, valida con pluginval y auval, desinstala)
+   y, si todo pasa, publica la Release `vx.y.z` con el .dmg, el .pkg y el .exe.
+   Una versión que ya está publicada no se vuelve a publicar. (También funciona subiendo una etiqueta `vx.y.z`.)
 
 ### Firma con Apple (opcional)
 

@@ -202,19 +202,46 @@ jobs:
           if (Test-Path "$env:ProgramFiles\ECO Audio\INHALE\INHALE.exe") { throw "La app sigue instalada" }
           Write-Host "Desinstalado correctamente"
 
+  # Publica una Release cuando todo pasa: con una etiqueta vX.Y.Z, o al subir a la rama principal una
+  # versión (la de CMakeLists.txt) que todavía no está publicada. Si ya existe, no hace nada.
   release:
     name: Publicar Release
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || github.ref_name == github.event.repository.default_branch)
     needs: [tests, macos, windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+
+      - name: ¿Versión nueva?
+        id: ver
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="$(sed -nE 's/^project\(Inhale VERSION ([0-9.]+).*/\1/p' CMakeLists.txt)"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            echo "tag=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"; echo "publish=true" >> "$GITHUB_OUTPUT"
+          elif gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "INHALE v$VERSION ya está publicado; para publicar otra, sube la versión en CMakeLists.txt."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"; echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/download-artifact@v4
+        if: steps.ver.outputs.publish == 'true'
         with:
           path: dist
+
       - uses: softprops/action-gh-release@v2
+        if: steps.ver.outputs.publish == 'true'
         with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: INHALE ${{ steps.ver.outputs.version }}
+          body_path: installer/release-notes.md
           files: |
             dist/**/*.dmg
             dist/**/*.pkg
