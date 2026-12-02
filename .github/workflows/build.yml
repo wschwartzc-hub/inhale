@@ -9,10 +9,6 @@ on:
   pull_request:
   workflow_dispatch:
 
-concurrency:
-  group: build-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   tests:
     name: Pruebas (Linux)
@@ -43,7 +39,7 @@ jobs:
 
   macos:
     name: macOS (instalador .pkg / .dmg)
-    runs-on: macos-14
+    runs-on: macos-15
     timeout-minutes: 75
     env:
       # Firma y notarización con Apple: solo si agregas estos secretos en Settings → Secrets → Actions.
