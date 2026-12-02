@@ -2,6 +2,7 @@
 #include "PluginEditor.h"
 #include "Presets.h"
 #include "I18n.h"
+#include <map>
 
 using namespace inhale;
 

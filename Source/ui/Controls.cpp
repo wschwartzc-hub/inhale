@@ -43,7 +43,7 @@ void Knob::paint (juce::Graphics& g)
     const auto range = getNormalisableRange();
     const float prop = (float) range.convertTo0to1 (getValue());
     knob (g, cx, cy, st.R, st.a0 + (st.a1 - st.a0) * prop, st.lobes);
-    label (g, caption(), cx, cy + st.captionDy, dim ? 0.45f : 1.0f);
+    label (g, caption(), cx, cy + st.captionDy, dim ? 0.45f : 1.0f, Anchor::middle, st.captionSize);
 }
 
 // ------------------------------------------------------------------------------------ Selector
@@ -135,7 +135,7 @@ void Selector::mouseDrag (const juce::MouseEvent& e)
 
 void Selector::mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails& w)
 {
-    wheelAcc += (w.deltaY != 0.0f ? w.deltaY : w.deltaX) * (w.isReversed ? -1.0f : 1.0f);
+    wheelAcc += (std::abs (w.deltaY) > std::abs (w.deltaX) ? w.deltaY : w.deltaX) * (w.isReversed ? -1.0f : 1.0f);
     if (std::abs (wheelAcc) >= 0.12f)
     {
         choose (index + (wheelAcc > 0 ? 1 : -1));
@@ -187,11 +187,18 @@ void PushButton::paint (juce::Graphics& g)
     label (g, caption(), cx, cy + captionDy);
 }
 
+bool PushButton::hitTest (int x, int y)
+{
+    const float cx = getWidth() * 0.5f;
+    const float cy = lamp ? -lampDy + 14.0f : radius + 12.0f;
+    return juce::Point<float> (cx, cy).getDistanceFrom ({ (float) x, (float) y }) <= radius + 6.0f;
+}
+
 void PushButton::mouseUp (const juce::MouseEvent& e)
 {
     pressed = false;
     repaint();
-    if (getLocalBounds().contains (e.getPosition()) && onClick) onClick();
+    if (hitTest (e.x, e.y) && onClick) onClick();
 }
 
 // ----------------------------------------------------------------------------------- KeyButton

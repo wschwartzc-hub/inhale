@@ -136,6 +136,7 @@ if (INHALE_BUILD_TESTS)
         "JucePlugin_Manufacturer=\"${INHALE_COMPANY_NAME}\""
         "JucePlugin_VersionString=\"${PROJECT_VERSION}\""
         JucePlugin_Build_Standalone=0
+        JUCE_MODAL_LOOPS_PERMITTED=1
         INHALE_TESTS=1)
     if (MSVC)
         target_compile_options(InhaleTests PRIVATE /utf-8)

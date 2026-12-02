@@ -25,7 +25,8 @@ void Biquad::set (Type t, double sr, double freq, double q)
     {
         case lowPass:  B0 = (1.0 - cw) * 0.5; B1 = 1.0 - cw;    B2 = B0; break;
         case highPass: B0 = (1.0 + cw) * 0.5; B1 = -(1.0 + cw); B2 = B0; break;
-        default:       B0 = alpha;            B1 = 0.0;         B2 = -alpha; break;
+        case bandPass: B0 = alpha;            B1 = 0.0;         B2 = -alpha; break;
+        default:       B0 = 1.0;              B1 = 0.0;         B2 = 0.0;    break;
     }
     b0 = (float) (B0 / A0); b1 = (float) (B1 / A0); b2 = (float) (B2 / A0);
     a1 = (float) (A1 / A0); a2 = (float) (A2 / A0);

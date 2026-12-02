@@ -93,6 +93,12 @@ std::vector<Hit> regularHits (const Ctx& c, double fb)
         h.lane = c.s.space == spacePingPong ? (j % 2) : -1;
         hits.push_back (h);
     }
+    if (hits.empty())                         // la división es más larga que el swell: un golpe al principio
+    {
+        Hit h;
+        h.lane = -1;
+        hits.push_back (h);
+    }
     std::reverse (hits.begin(), hits.end());
     for (size_t i = 0; i < hits.size(); ++i) hits[i].parent = (int) i;
     return hits;
@@ -193,7 +199,10 @@ void gateToHits (const Ctx& c, const std::vector<Hit>& hits, bool square, Buf& l
         const auto& h = hits[i];
         const double t = h.step * c.stepS;
         const double next = i + 1 < hits.size() ? hits[i + 1].step * c.stepS : (double) c.L;
-        const double len = (square ? (next - t) * 0.62 : juce::jmin (next - t, 2.8 * c.stepS) * 0.9);
+        const bool last = i + 1 == hits.size();
+        // el último gate queda abierto hasta la palabra
+        const double len = square ? (last ? (double) c.L - t : (next - t) * 0.62)
+                                  : juce::jmin (next - t, 2.8 * c.stepS) * 0.9;
         if (len < 8) continue;
         float al, ar;
         laneGains (h.lane, al, ar);

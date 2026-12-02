@@ -23,12 +23,14 @@ public:
         float scaleTracking = 0.0f;
         Caption scaleTitle;               // texto arriba de la escala (p. ej. "BARS")
         float scaleTitleDy = 0.0f;
+        float captionSize = 13.5f;
     };
 
     Knob (juce::AudioProcessorValueTreeState&, const char* paramId, Caption caption, Style);
     void place (float cx, float cy);
     void setDim (bool d)                { if (d != dim) { dim = d; repaint(); } }
     void paint (juce::Graphics&) override;
+    bool hitTest (int x, int y) override { return centre.getDistanceFrom ({ (float) x, (float) y }) <= st.scaleR - 4.0f; }
 
 private:
     Caption caption;
@@ -56,6 +58,7 @@ public:
     void place (float cx, float cy);
     int getIndex() const                { return index; }
     void paint (juce::Graphics&) override;
+    bool hitTest (int x, int y) override { return centre.getDistanceFrom ({ (float) x, (float) y }) <= st.r + 34.0f; }
     void mouseDown (const juce::MouseEvent&) override;
     void mouseDrag (const juce::MouseEvent&) override;
     void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails&) override;
@@ -90,12 +93,13 @@ private:
 };
 
 // Botón grande de empuje (REC, LISTEN), con piloto opcional arriba.
-class PushButton : public juce::Component
+class PushButton : public juce::Component, public juce::SettableTooltipClient
 {
 public:
-    PushButton (Caption caption, float R) : caption (std::move (caption)), radius (R) {}
+    PushButton (Caption text, float R) : caption (std::move (text)), radius (R) {}
     void place (float cx, float cy);
     void paint (juce::Graphics&) override;
+    bool hitTest (int x, int y) override;
     void mouseDown (const juce::MouseEvent&) override  { pressed = true; repaint(); }
     void mouseUp (const juce::MouseEvent&) override;
 
@@ -111,11 +115,11 @@ private:
 };
 
 // Tecla pequeña (−, +, AJUSTAR, ARRASTRA AL DAW)
-class KeyButton : public juce::Component
+class KeyButton : public juce::Component, public juce::SettableTooltipClient
 {
 public:
-    KeyButton (Caption label, float size = 11.0f, float tracking = 1.4f, bool grip = false)
-        : lab (std::move (label)), size (size), tracking (tracking), grip (grip) {}
+    KeyButton (Caption label, float textSize = 11.0f, float trackingPx = 1.4f, bool withGrip = false)
+        : lab (std::move (label)), size (textSize), tracking (trackingPx), grip (withGrip) {}
     void paint (juce::Graphics&) override;
     void mouseDown (const juce::MouseEvent&) override;
     void mouseDrag (const juce::MouseEvent&) override;

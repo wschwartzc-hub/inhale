@@ -84,6 +84,10 @@ std::vector<Hit> computeHits (const RhythmSettings& rs)
 
     std::sort (hits.begin(), hits.end(), [] (const Hit& a, const Hit& b) { return a.step < b.step; });
 
+    // largo muy corto (ningún paso del patrón cae dentro): un solo golpe al principio
+    if (hits.empty())
+        hits.push_back (Hit {});
+
     // ROLL: el stutter subdivide los últimos golpes, un redoble que se acelera hacia la palabra
     if (rs.stutter && ! hits.empty())
     {
