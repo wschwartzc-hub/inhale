@@ -33,6 +33,9 @@ mismo .dmg; en Windows, Configuración → Aplicaciones → INHALE.
 > malware. Ciérralo, abre **Ajustes del Sistema → Privacidad y seguridad**, baja hasta el aviso de
 > «Instalar INHALE» y pulsa **Abrir de todos modos** (en macOS 14 o anterior también sirve clic derecho →
 > Abrir). Solo se pide una vez. Con los secretos de firma configurados (ver abajo) el aviso desaparece.
+>
+> En Windows, si aparece «Windows protegió tu PC», pulsa **Más información → Ejecutar de todas formas**.
+> Ese aviso sale con los instaladores nuevos que todavía no tienen firma de código.
 
 ## Cómo se usa
 
