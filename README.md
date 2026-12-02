@@ -29,9 +29,10 @@ Los dos instaladores te dejan elegir qué formatos instalar, muestran la licenci
 o en inglés según el idioma de tu sistema. Para desinstalar: en Mac, «Desinstalar INHALE» dentro del
 mismo .dmg; en Windows, Configuración → Aplicaciones → INHALE.
 
-> Sin certificados de Apple, macOS puede decir que el instalador «no se puede abrir porque es de un
-> desarrollador no identificado». Haz clic derecho → Abrir (o Ajustes del Sistema → Privacidad y
-> seguridad → Abrir de todos modos). Con los secretos de firma configurados (ver abajo) ese aviso desaparece.
+> Sin certificados de Apple, macOS puede decir que no puede comprobar que el instalador esté libre de
+> malware. Ciérralo, abre **Ajustes del Sistema → Privacidad y seguridad**, baja hasta el aviso de
+> «Instalar INHALE» y pulsa **Abrir de todos modos** (en macOS 14 o anterior también sirve clic derecho →
+> Abrir). Solo se pide una vez. Con los secretos de firma configurados (ver abajo) el aviso desaparece.
 
 ## Cómo se usa
 
