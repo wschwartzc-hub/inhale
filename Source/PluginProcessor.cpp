@@ -865,27 +865,35 @@ void InhaleProcessor::setStateInformation (const void* data, int sizeInBytes)
     auto root = juce::ValueTree::readFromData (data, (size_t) sizeInBytes);
     if (! root.isValid() || ! root.hasType ("INHALE")) return;
 
-    auto apply = [this, root]
+    const auto ui = root.getChildWithName ("UI");
+
+    // Los parámetros se restauran al momento, desde cualquier hilo: el DAW puede leerlos justo después.
+    applyingPreset = true;
+    if (const auto params = root.getChildWithName (apvts.state.getType()); params.isValid())
+        apvts.replaceState (params);
+    applyingPreset = false;
+    presetModified.store ((bool) ui.getProperty ("modified", false));
+
+    // La toma, la selección y lo que comparte con la interfaz se cambia en el hilo de mensajes.
+    auto apply = [this, root, ui]
     {
-        const auto ui = root.getChildWithName ("UI");
         userL = (juce::uint16) (int) ui.getProperty ("userL", 0);
         userR = (juce::uint16) (int) ui.getProperty ("userR", 0);
         randomSeed = (juce::uint32) (int) ui.getProperty ("seed", 1);
         presetName = ui.getProperty ("preset", "Default").toString();
         uiScale = (float) ui.getProperty ("scale", 0.0f);
-
-        applyingPreset = true;
-        const auto params = root.getChildWithName (apvts.state.getType());
-        if (params.isValid()) apvts.replaceState (params);
-        applyingPreset = false;
-        presetModified.store ((bool) ui.getProperty ("modified", false));
         lastPattern = juce::roundToInt (apvts.getRawParameterValue (pid::pattern)->load());
 
         takeFromTree (root.getChildWithName ("TAKE"), ui);
     };
 
-    if (juce::MessageManager::existsAndIsCurrentThread()) apply();
-    else juce::MessageManager::callAsync (apply);
+    if (juce::MessageManager::existsAndIsCurrentThread()) { apply(); return; }
+
+    // si el DAW borra el plugin antes de que llegue el mensaje, no se hace nada
+    juce::MessageManager::callAsync ([weak = juce::WeakReference<InhaleProcessor> (this), apply]
+    {
+        if (weak != nullptr) apply();
+    });
 }
 
 // =============================================================================================

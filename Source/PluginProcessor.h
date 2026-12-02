@@ -159,10 +159,12 @@ private:
 
     juce::String presetName { "Default" };
     std::atomic<bool> presetModified { false }, paramsChanged { false };
-    bool applyingPreset = false, needsResample = false;
+    std::atomic<bool> applyingPreset { false };
+    bool needsResample = false;
     int currentProgram = 0;
 
     std::atomic<float>* liveParam = nullptr;
 
+    JUCE_DECLARE_WEAK_REFERENCEABLE (InhaleProcessor)
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (InhaleProcessor)
 };

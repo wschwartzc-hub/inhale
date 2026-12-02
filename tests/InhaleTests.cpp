@@ -296,6 +296,31 @@ void testProcessor()
     check (other.currentSettings().mode == modeDub, "mismo modo");
     check (other.getUserMask (0) == proc.getUserMask (0), "mismo patrón propio");
 
+    // estado restaurado desde otro hilo (algunos DAW y pluginval lo hacen): los parámetros cambian al momento,
+    // y la toma llega por el hilo de mensajes
+    {
+        InhaleProcessor third;
+        third.setPlayConfigDetails (2, 2, sr, block);
+        third.prepareToPlay (sr, block);
+        juce::Thread::launch ([&] { third.setStateInformation (state.getData(), (int) state.getSize()); });
+        const auto until = juce::Time::getMillisecondCounter() + 2000;
+        while (third.currentSettings().mode != modeDub && juce::Time::getMillisecondCounter() < until)
+            juce::Thread::sleep (5);
+        check (third.currentSettings().mode == modeDub, "estado desde otro hilo: el modo cambia al momento");
+        juce::MessageManager::getInstance()->runDispatchLoopUntil (100);
+        check (third.getTake() != nullptr && third.getUserMask (0) == proc.getUserMask (0), "estado desde otro hilo: toma y patrón propio");
+    }
+    {
+        // si el plugin se borra antes de que llegue el mensaje, no pasa nada
+        auto gone = std::make_unique<InhaleProcessor>();
+        juce::WaitableEvent done;
+        juce::Thread::launch ([&] { gone->setStateInformation (state.getData(), (int) state.getSize()); done.signal(); });
+        done.wait (2000);
+        gone.reset();
+        juce::MessageManager::getInstance()->runDispatchLoopUntil (50);
+        check (true, "borrar el plugin con un estado pendiente");
+    }
+
     // exportar
     const auto tmp = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("inhale-test-swell.wav");
     proc.renderNow();
