@@ -59,6 +59,7 @@ juce_add_plugin(Inhale
     PLUGIN_CODE             Inhl
     FORMATS                 ${INHALE_FORMATS}
     PRODUCT_NAME            "${INHALE_PRODUCT_NAME}"
+    ICON_BIG                "${CMAKE_CURRENT_SOURCE_DIR}/Resources/icon.png"
     DESCRIPTION             "Swell generator: the effect that plays before the word"
     MICROPHONE_PERMISSION_ENABLED TRUE
     MICROPHONE_PERMISSION_TEXT "INHALE records your voice to build the swell that plays before each word."
