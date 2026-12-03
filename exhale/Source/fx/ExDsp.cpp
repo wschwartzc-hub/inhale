@@ -457,7 +457,7 @@ float FreqShifter::process (float x, double shiftHz, double sr)
     phase += shiftHz / sr;
     phase -= std::floor (phase);
     const float ph = (float) (twoPi * phase);
-    return re * std::cos (ph) - im * std::sin (ph);
+    return re * std::cos (ph) + im * std::sin (ph);   // la cadena b adelanta 90°: así sube con shiftHz > 0
 }
 
 // ============================================================================================ reverb

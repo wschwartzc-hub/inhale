@@ -738,10 +738,9 @@ Buffer spiralEcho (const Buffer& in, const Context& ctx)
         const float d[2] = { line[0].at (D), line[1].at (dR) };
         out.setSample (0, t, d[0]);
         out.setSample (1, t, ctx.mono() ? d[0] : d[1]);
-        // ojo: FreqShifter baja la frecuencia con valores positivos (por eso el signo)
         float f[2];
-        f[0] = lp[0].lp (hp[0].hp (fs[0].process (d[0], -shift, sr))) * fb;
-        f[1] = lp[1].lp (hp[1].hp (fs[1].process (d[1], -shiftR, sr))) * fb;
+        f[0] = lp[0].lp (hp[0].hp (fs[0].process (d[0], shift, sr))) * fb;
+        f[1] = lp[1].lp (hp[1].hp (fs[1].process (d[1], shiftR, sr))) * fb;
         float in0, in1;
         if (ctx.pingPong())      { in0 = 0.5f * (a + b) + f[1]; in1 = f[0]; }
         else if (ctx.mono())     { in0 = 0.5f * (a + b) + f[0]; in1 = 0.0f; }
