@@ -1,5 +1,5 @@
 // Genera las imágenes de los instaladores y el ícono de la app (emblema + letra Jost).
-// Uso: node installer/art/render.mjs [inhale|exhale]   (necesita Playwright con Chromium; después corre
+// Uso: node installer/art/render.mjs [inhale|exhale|hum]   (necesita Playwright con Chromium; después corre
 //      to_bmp.py con el mismo producto). Sin producto (o con PRODUCT=...) hace el de INHALE.
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -7,16 +7,20 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
 
-// Cada plugin con su panel: INHALE gris azulado, EXHALE gris medio (0xff4d4f51, como su interfaz)
+// Cada plugin con su panel: INHALE gris azulado, EXHALE gris medio (0xff4d4f51, como su interfaz),
+// HUM granate (0xff553a3c, como su interfaz)
 const PRODUCTS = {
   inhale: { name: 'INHALE', tagline: 'SWELL GENERATOR', panel: '#424f59', sub: ['#5d6a74', '#8d969d'],
             side: ['#4a5862', '#3b4750'], icon: ['#4d5b66', '#36424b'], out: '' },
   exhale: { name: 'EXHALE', tagline: 'THROW GENERATOR', panel: '#4d4f51', sub: ['#686a6c', '#939597'],
             side: ['#55585a', '#464748'], icon: ['#585b5e', '#414243'], out: 'exhale' },
+  // el lema de HUM es más largo: menos espacio entre letras para que no toque los bordes (tagSpacing, 2.4 si no se indica)
+  hum:    { name: 'HUM', tagline: 'FROM VOICE TO CHORDS', tagSpacing: 1.6, panel: '#553a3c', sub: ['#705557', '#9b8082'],
+            side: ['#5d4345', '#4e3233'], icon: ['#604649', '#492d2e'], out: 'hum' },
 };
 const product = process.argv[2] || process.env.PRODUCT || 'inhale';
 const P = PRODUCTS[product];
-if (!P) throw new Error(`Producto desconocido: ${product} (usa inhale o exhale)`);
+if (!P) throw new Error(`Producto desconocido: ${product} (usa inhale, exhale o hum)`);
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..', '..');
@@ -68,7 +72,7 @@ const side = `<svg xmlns="http://www.w3.org/2000/svg" width="164" height="314" v
   ${[[16, 16], [148, 16], [16, 298], [148, 298]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#9aa1a6" stroke="#2a2d30" stroke-width="0.8"/><rect x="${x - 4}" y="${y - 0.7}" width="8" height="1.4" fill="#232527" transform="rotate(${(x * 7 + y * 3) % 30 - 12} ${x} ${y})"/>`).join('')}
   ${emblem(82, 122, 22, INK, 3.6)}
   <text x="82" y="186" text-anchor="middle" font-size="25" letter-spacing="4.5" fill="${INK}">${NAME}</text>
-  <text x="82" y="207" text-anchor="middle" font-size="8.6" letter-spacing="2.4" fill="#aab0a6">${P.tagline}</text>
+  <text x="82" y="207" text-anchor="middle" font-size="8.6" letter-spacing="${P.tagSpacing ?? 2.4}" fill="#aab0a6">${P.tagline}</text>
   <text x="82" y="276" text-anchor="middle" font-size="9" letter-spacing="2.8" fill="#9aa39f">ECO AUDIO</text>
 </svg>`;
 for (const [k, s] of [['100', 1], ['150', 1.5], ['200', 2]])

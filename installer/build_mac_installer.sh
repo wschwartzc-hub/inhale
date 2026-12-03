@@ -4,11 +4,12 @@
 # Uso (desde la raíz del proyecto, después de compilar en Release):
 #   JUCE_DIR=build/_deps/juce-src bash installer/build_mac_installer.sh            -> INHALE
 #   JUCE_DIR=build/_deps/juce-src bash installer/build_mac_installer.sh exhale     -> EXHALE
+#   JUCE_DIR=build/_deps/juce-src bash installer/build_mac_installer.sh hum        -> HUM
 #
 # Variables opcionales:
-#   PRODUCT                 inhale (por defecto) o exhale; también se puede pasar como primer argumento
+#   PRODUCT                 inhale (por defecto), exhale o hum; también se puede pasar como primer argumento
 #   ARTEFACTS_DIR           carpeta con VST3/, AU/ y Standalone/ (por defecto build/Inhale_artefacts/Release,
-#                           o build/exhale/Exhale_artefacts/Release para EXHALE)
+#                           build/exhale/Exhale_artefacts/Release para EXHALE o build/hum/Hum_artefacts/Release para HUM)
 #   OUT_DIR                 dónde dejar el resultado (por defecto dist/)
 #   DEVELOPER_ID_APP        "Developer ID Application: Nombre (TEAMID)"  -> firma los plugins y la app
 #   DEVELOPER_ID_INSTALLER  "Developer ID Installer: Nombre (TEAMID)"    -> firma el .pkg
@@ -21,11 +22,12 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PRODUCT="${1:-${PRODUCT:-inhale}}"
 
 # Cada plugin: su carpeta (product.env y CMakeLists.txt), su proyecto de CMake y dónde quedan sus binarios.
-# EXHALE toma de su product.env el nombre y el identificador; el resto (contacto, leyes) viene del de la raíz.
+# EXHALE y HUM toman de su product.env el nombre y el identificador; el resto (contacto, leyes) viene del de la raíz.
 case "$PRODUCT" in
     inhale) PRODUCT_DIR="$ROOT";        CMAKE_PROJECT="Inhale"; DEFAULT_ART="$ROOT/build/Inhale_artefacts/Release" ;;
     exhale) PRODUCT_DIR="$ROOT/exhale"; CMAKE_PROJECT="Exhale"; DEFAULT_ART="$ROOT/build/exhale/Exhale_artefacts/Release" ;;
-    *) echo "Producto desconocido: $PRODUCT (usa inhale o exhale)"; exit 1 ;;
+    hum)    PRODUCT_DIR="$ROOT/hum";    CMAKE_PROJECT="Hum";    DEFAULT_ART="$ROOT/build/hum/Hum_artefacts/Release" ;;
+    *) echo "Producto desconocido: $PRODUCT (usa inhale, exhale o hum)"; exit 1 ;;
 esac
 
 # shellcheck disable=SC1091

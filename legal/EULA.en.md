@@ -38,7 +38,7 @@ The Software includes third-party components distributed under their own license
 
 The Software does not connect to the internet, does not collect personal data and does not send any information about you, your computer or your projects.
 
-Audio you record with the Software is stored only on your computer: inside your DAW project and, when you drag or export {{EXPORT_ITEM}}, as a WAV file in the Music/{{EXPORT_FOLDER}} folder. Your settings and presets are also stored only on your computer.
+Audio you record with the Software is stored only on your computer: inside your DAW project and, when you drag or export {{EXPORT_ITEM}}, as a {{EXPORT_FORMAT}} file in the Music/{{EXPORT_FOLDER}} folder. Your settings and presets are also stored only on your computer.
 
 ## 7. Updates and support
 

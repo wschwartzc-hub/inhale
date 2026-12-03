@@ -1,0 +1,27 @@
+{{PRODUCT_NAME}} {{VERSION}} is installed.
+
+WHERE IT WENT
+  VST3 plugin:  C:\Program Files\Common Files\VST3\{{PRODUCT_NAME}}.vst3
+  App:          Start menu → {{PRODUCT_NAME}}
+  Your presets: Documents\{{COMPANY_NAME}}\{{PRODUCT_NAME}}\Presets
+  MINE:         Documents\{{COMPANY_NAME}}\{{PRODUCT_NAME}}\Favourites.xml
+  MIDI:         Music\{{PRODUCT_NAME}} MIDI
+
+FINDING IT IN YOUR DAW
+  Ableton Live, Cubase, Reaper, Studio One, Bitwig: found automatically on launch; otherwise rescan plugins.
+  FL Studio: Options → Manage plugins → Find more plugins.
+  Manufacturer: {{COMPANY_NAME}}.
+
+IN 4 STEPS
+  1. Put {{PRODUCT_NAME}} as an effect on your vocal track.
+  2. In WHAT ARE YOU SINGING? pick MELODY, TOP NOTE, BASS, CHORD or LAYERS, press REC and play your DAW:
+     it records as it plays (press REC again to stop). You can also drop an audio file of your voice.
+  3. Pick the GENRE. Click a chord to see its 3 options (SAFE, COLOURFUL, BOLD); use LOCK,
+     MORE LIKE THIS or SURPRISE ME, and save the progression to MINE with FAVOURITE.
+  4. Hear it with LISTEN or with IN on during playback, and drag CHORDS, BASS, MELODY or ALL
+     onto an instrument track as MIDI.
+
+The standalone app uses the microphone: if it can't hear you, check Settings → Privacy & security → Microphone
+(let desktop apps access your microphone) and pick your input in Options → Audio/MIDI Settings.
+Switch the interface language with EN | ES in the top bar.
+To uninstall: Settings → Apps → {{PRODUCT_NAME}} → Uninstall. Your presets, MINE and your MIDI are kept.

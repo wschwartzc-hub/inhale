@@ -2,7 +2,7 @@
 """Copia el arte generado por render.mjs a su lugar: fondos del instalador de Mac, imágenes BMP
 del asistente de Windows, el ícono .ico del instalador de Windows y el ícono de la app.
 
-Uso: python3 installer/art/to_bmp.py [inhale|exhale]   (o PRODUCT=...; sin nada, INHALE)"""
+Uso: python3 installer/art/to_bmp.py [inhale|exhale|hum]   (o PRODUCT=...; sin nada, INHALE)"""
 import os, shutil, sys
 from PIL import Image
 
@@ -21,11 +21,16 @@ PRODUCTS = {
                "win": os.path.join(ROOT, "installer", "exhale", "windows"),
                "ico": "exhale.ico",
                "icon": os.path.join(ROOT, "exhale", "Resources", "icon.png")},
+    "hum":    {"out": os.path.join(HERE, "out", "hum"),
+               "assets": os.path.join(ROOT, "installer", "hum", "assets"),
+               "win": os.path.join(ROOT, "installer", "hum", "windows"),
+               "ico": "hum.ico",
+               "icon": os.path.join(ROOT, "hum", "Resources", "icon.png")},
 }
 
 product = (sys.argv[1] if len(sys.argv) > 1 else os.environ.get("PRODUCT")) or "inhale"
 if product not in PRODUCTS:
-    sys.exit(f"Producto desconocido: {product} (usa inhale o exhale)")
+    sys.exit(f"Producto desconocido: {product} (usa inhale, exhale o hum)")
 P = PRODUCTS[product]
 OUT = P["out"]
 for d in (P["assets"], P["win"], os.path.dirname(P["icon"])):

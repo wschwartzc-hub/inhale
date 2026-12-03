@@ -7,10 +7,10 @@ de terceros, en español e inglés.
   <out>/win/   textos del instalador de Windows: licencias y "cómo empezar" (UTF-8 con BOM)
   <out>/Licencias.txt   licencia completa (español + inglés) y avisos de terceros, en texto plano
 
-Sirve para los dos plugins: --product inhale (el de siempre, si no se indica) o --product exhale.
+Sirve para los tres plugins: --product inhale (el de siempre, si no se indica), --product exhale o --product hum.
 
 Uso:
-  python3 installer/make_resources.py --juce RUTA_A_JUCE --out CARPETA [--version 0.1.0] [--product exhale]
+  python3 installer/make_resources.py --juce RUTA_A_JUCE --out CARPETA [--version 0.1.0] [--product exhale|hum]
 """
 import argparse, datetime, html, os, re, shutil, sys
 
@@ -27,7 +27,7 @@ PRODUCTS = {
         "templates": TEMPLATES,
         "assets": os.path.join(ROOT, "installer", "assets"),
         # qué exporta el plugin (licencia y desinstalador)
-        "vars": {"EXPORTS": "swells", "EXPORT_FOLDER": "INHALE Swells"},
+        "vars": {"EXPORTS": "swells", "EXPORT_FOLDER": "INHALE Swells", "EXPORT_FORMAT": "WAV"},
         "lang": {"es": {"EXPORT_ITEM": "un swell"}, "en": {"EXPORT_ITEM": "a swell"}},
     },
     "exhale": {
@@ -36,9 +36,22 @@ PRODUCTS = {
         "cmake": (os.path.join("exhale", "CMakeLists.txt"), "Exhale"),
         "templates": os.path.join(ROOT, "installer", "exhale", "templates"),
         "assets": os.path.join(ROOT, "installer", "exhale", "assets"),
-        "vars": {"EXPORTS": "throws", "EXPORT_FOLDER": "EXHALE Throws"},
+        "vars": {"EXPORTS": "throws", "EXPORT_FOLDER": "EXHALE Throws", "EXPORT_FORMAT": "WAV"},
         "lang": {"es": {"EXPORT_ITEM": "un throw o la pista completa"},
                  "en": {"EXPORT_ITEM": "a throw or the full track"}},
+    },
+    "hum": {
+        # igual que exhale: el product.env de hum/ se suma al de la raíz
+        "env": ["product.env", os.path.join("hum", "product.env")],
+        "cmake": (os.path.join("hum", "CMakeLists.txt"), "Hum"),
+        "templates": os.path.join(ROOT, "installer", "hum", "templates"),
+        "assets": os.path.join(ROOT, "installer", "hum", "assets"),
+        # HUM exporta MIDI, no audio. EXPORTS de "vars" es para el desinstalador; la licencia usa el de "lang".
+        "vars": {"EXPORTS": "MIDI", "EXPORT_FOLDER": "HUM MIDI", "EXPORT_FORMAT": "MIDI"},
+        "lang": {"es": {"EXPORTS": "acordes y archivos MIDI", "EXPORT_ITEM": "los acordes, el bajo o la melodía"},
+                 "en": {"EXPORTS": "chords and MIDI files", "EXPORT_ITEM": "the chords, the bass or the melody"}},
+        # HUM compila el lector de Ogg Vorbis de JUCE (JUCE_USE_OGGVORBIS=1) para cargar tomas .ogg
+        "oggvorbis": True,
     },
 }
 
@@ -81,7 +94,7 @@ def section(text, start, stop_regex):
 
 
 # --- licencias de terceros ----------------------------------------------------------------------
-def third_party(juce, mac):
+def third_party(juce, mac, oggvorbis=False):
     m = os.path.join(juce, "modules")
     items = [
         ("JUCE",
@@ -96,6 +109,12 @@ def third_party(juce, mac):
     items += [
         ("FLAC (Xiph.Org Foundation) — BSD License",
          rd(m, "juce_audio_formats", "codecs", "flac", "Flac Licence.txt")),
+    ]
+    if oggvorbis:
+        items.append(("Ogg Vorbis (Xiph.Org Foundation) — BSD License",
+                      section(rd(m, "juce_audio_formats", "codecs", "oggvorbis", "Ogg Vorbis Licence.txt"),
+                              "Copyright (c)", r"\Z")))
+    items += [
         ("HarfBuzz — MIT License (old)",
          rd(m, "juce_graphics", "fonts", "harfbuzz", "COPYING")),
         ("SheenBidi — Apache License 2.0",
@@ -219,7 +238,8 @@ def main():
     os.makedirs(mac, exist_ok=True)
     os.makedirs(win, exist_ok=True)
 
-    tp_mac, tp_win = third_party(a.juce, True), third_party(a.juce, False)
+    ogg = prod.get("oggvorbis", False)
+    tp_mac, tp_win = third_party(a.juce, True, ogg), third_party(a.juce, False, ogg)
     full_text = ""
 
     for lang in ("es", "en"):
