@@ -48,6 +48,7 @@ void theoryTests()
         { "iv", cMajor, "Fm" },           { "ivmaj7", cMajor, "Fm(maj7)" }, { "viio", cMajor, "Bdim" },
         { "I", fMajor, "F" },             { "IV", fMajor, "Bb" },           { "vi", eMinor, "Cm" },
         { "VI", eMinor, "C" },            { "ii", eMinor, "F#m" },          { "I/5", cMajor, "C/G" },
+        { "#io7", cMajor, "C#dim7" },     { "#ivo7", cMajor, "F#dim7" },    { "bII7", aMinor, "Bb7" },
     };
     for (auto& c : cases)
         expect (sym (c.roman, c.key) == c.expected,
@@ -61,7 +62,7 @@ void theoryTests()
     struct Back { const char* roman; Key key; const char* shown; };
     const Back back[] = {
         { "i9", aMinor, "i9" }, { "VImaj7", aMinor, "VI maj7" }, { "bVII", cMajor, "bVII" }, { "V/3", cMajor, "V/3" },
-        { "IV/V", cMajor, "IV/V" }, { "#viio7", aMinor, "#vii\xc2\xb0" "7" }, { "V7", aMinor, "V7" }, { "iih7", aMinor, "ii\xc3\xb8" "7" },
+        { "IV/V", cMajor, "IV/V" }, { "#io7", cMajor, "#i\xc2\xb0" "7" }, { "#viio7", aMinor, "#vii\xc2\xb0" "7" }, { "V7", aMinor, "V7" }, { "iih7", aMinor, "ii\xc3\xb8" "7" },
     };
     for (auto& b : back)
     {

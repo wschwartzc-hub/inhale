@@ -157,7 +157,7 @@ namespace
         for (auto& gr : d.grooves)
         {
             int a = 0, b = 0;
-            if (! validSteps (gr.chords, "Xx-.", a) || ! validSteps (gr.bass, "RFO37A-.", b) || a != b) continue;
+            if (! validSteps (gr.chords, "Xx-.", a) || ! validSteps (gr.bass, "RFO37AN-.", b) || a != b) continue;
             g.grooves.push_back ({ juce::String (gr.chords), juce::String (gr.bass), a });
         }
         if (g.grooves.empty())
@@ -305,7 +305,7 @@ juce::StringArray validateGenres()
         {
             int a = 0, b = 0;
             if (! validSteps (gr.chords, "Xx-.", a)) err ("ritmo de acordes '" + juce::String (gr.chords) + "': 16 o 32 pasos de X x - .");
-            if (! validSteps (gr.bass, "RFO37A-.", b)) err ("ritmo de bajo '" + juce::String (gr.bass) + "': 16 o 32 pasos de R F O 3 7 A - .");
+            if (! validSteps (gr.bass, "RFO37AN-.", b)) err ("ritmo de bajo '" + juce::String (gr.bass) + "': 16 o 32 pasos de R F O 3 7 A N - .");
             if (a != b) err ("ritmo de acordes y de bajo con distinto largo");
             if (gr.chords != nullptr && gr.chords[0] == '-') err ("ritmo de acordes que empieza con '-'");
             if (gr.bass != nullptr && gr.bass[0] == '-') err ("ritmo de bajo que empieza con '-'");

@@ -27,7 +27,8 @@ struct ProgDef
 // Un ritmo del género (lo usa RITMO = GÉNERO). 16 pasos = 1 compás de semicorcheas, 32 = 2 compases.
 //   chords: X golpe fuerte, x golpe, - sigue sonando, . silencio.
 //   bass:   R fundamental, F quinta, O fundamental una octava arriba, 3 tercera, 7 séptima,
-//           A nota de paso (un semitono hacia la fundamental del acorde siguiente), - sigue, . silencio.
+//           A nota de paso (un semitono hacia la fundamental del acorde siguiente), N fundamental del acorde
+//           siguiente (anticipación, como el tumbao), - sigue, . silencio.
 struct GrooveDef
 {
     const char* chords;

@@ -214,7 +214,7 @@ juce::String roleName (int role, bool english)
 // ---------------------------------------------------------------------------------------------- romanos
 namespace
 {
-    void spell (int off, Mode mode, int& degree, int& acc);
+    void spell (int off, Mode mode, int& degree, int& acc, bool leading = false);
 }
 
 bool flatsForPc (Key k, int pc)
@@ -224,9 +224,21 @@ bool flatsForPc (Key k, int pc)
     return acc == 0 ? flatsFor (k) : acc < 0;
 }
 
+namespace
+{
+    bool rootFlats (const Chord& c, Key k)
+    {
+        const juce::String id (quality (c.quality).id);
+        if (id != "dim" && id != "dim7") return flatsForPc (k, c.root);
+        int degree = 0, acc = 0;
+        spell (pcOf (c.root - k.tonic), k.mode, degree, acc, true);
+        return acc == 0 ? flatsFor (k) : acc < 0;
+    }
+}
+
 juce::String chordSymbolIn (const Chord& c, Key k)
 {
-    auto s = letterName (c.root, flatsForPc (k, c.root)) + U (quality (c.quality).suffix);
+    auto s = letterName (c.root, rootFlats (c, k)) + U (quality (c.quality).suffix);
     if (c.bass >= 0 && pcOf (c.bass) != pcOf (c.root))
         s << "/" << letterName (c.bass, flatsForPc (k, c.bass));
     return s;
@@ -234,7 +246,7 @@ juce::String chordSymbolIn (const Chord& c, Key k)
 
 juce::String chordLongNameIn (const Chord& c, Key k, bool english)
 {
-    auto s = noteName (c.root, english, flatsForPc (k, c.root)) + " " + U (english ? quality (c.quality).en : quality (c.quality).es);
+    auto s = noteName (c.root, english, rootFlats (c, k)) + " " + U (english ? quality (c.quality).en : quality (c.quality).es);
     if (c.bass >= 0 && pcOf (c.bass) != pcOf (c.root))
         s << (english ? " OVER " : " CON BAJO EN ") << noteName (c.bass, english, flatsForPc (k, c.bass));
     return s;
@@ -300,14 +312,15 @@ namespace
     }
 
     // (grado, alteración) para un intervalo desde la tónica que no está en la escala
-    void spell (int off, Mode mode, int& degree, int& acc)
+    // leading: el acorde resuelve hacia arriba (disminuidos de paso): se prefiere el sostenido (#i°7, no bii°7)
+    void spell (int off, Mode mode, int& degree, int& acc, bool leading)
     {
         const auto& s = scaleOf (mode);
         auto idx = [&] (int o) { o = pcOf (o); for (int i = 0; i < 7; ++i) if (s[(size_t) i] == o) return i; return -1; };
         if ((degree = idx (off)) >= 0) { acc = 0; return; }
         const bool minorish = minorLike (mode);
         const int below = idx (off - 1), above = idx (off + 1);
-        const bool preferFlat = minorish ? (above == 1) : ! (above == 4 && below >= 0);
+        const bool preferFlat = leading && below >= 0 ? false : minorish ? (above == 1) : ! (above == 4 && below >= 0);
         if (preferFlat && above >= 0)      { degree = above; acc = -1; }
         else if (below >= 0)               { degree = below; acc = 1; }
         else                               { degree = juce::jmax (0, above); acc = -1; }
@@ -384,8 +397,9 @@ juce::String romanOf (const Chord& c, Key k)
     };
 
     int degree = 0, acc = 0;
-    spell (pcOf (c.root - k.tonic), k.mode, degree, acc);
     const auto& q = quality (c.quality);
+    const bool dimish = juce::String (q.id) == "dim" || juce::String (q.id) == "dim7";
+    spell (pcOf (c.root - k.tonic), k.mode, degree, acc, dimish);
     juce::String s = acc < 0 ? "b" : acc > 0 ? "#" : "";
     s << (q.minor3 ? lower[degree] : upper[degree]);
     const auto it = shown.find (q.id);
