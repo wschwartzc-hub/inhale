@@ -78,14 +78,15 @@ const GenreDef& salsa()
             { 'm', "i III VII VI", "emotional", 1 },
         },
         .grooves = {
-            // montuno de 2 compases con anticipación en el 4y; bajo tumbao (2y y 4, sin el 1)
-            { "X.x...x.x.....x...x.x...x.x...x.", "......F-----R---......F-----R---" },
+            // montuno de 2 compases con anticipación en el 4y; bajo tumbao (2y y 4, sin el 1): el 4 anticipa
+            // el acorde que viene y queda ligado sobre la barra
+            { "X.x...x.x.....x...x.x...x.x...x.", "------F-----N---------F-----N---" },
             // montuno en corcheas con acentos; tumbao con la fundamental en el 1
-            { "X.x.x.X.x.X.x.x.", "R.....F-----R---" },
-            // golpes de mambo sobre la clave 3-2; tumbao
-            { "X.....x.....x.......x...x.......", "......F-----R---......F-----R---" },
+            { "X.x.x.X.x.X.x.x.", "R.....F-----N---" },
+            // golpes de mambo sobre la clave 3-2; tumbao ligado
+            { "X.....x.....x.......x...x.......", "------F-----N---------F-----N---" },
             // bolero-son: acorde largo, bajo en 1 y 3 con anticipación
-            { "X-------x-----x-", "R-------F-----R-" },
+            { "X-------x-----x-", "R-------F-----N-" },
             // guajeo que evita el 1 y el 3; tumbao con octava y nota de paso en el 4
             { "..x.x.x...x.x.x.", "......F---O-A---" },
         },

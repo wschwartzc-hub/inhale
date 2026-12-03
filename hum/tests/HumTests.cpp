@@ -534,6 +534,41 @@ void testGenresModesLayers()
         proc.setGroove (0);
     }
 
+    // tumbao de salsa: el 4 anticipa el bajo del acorde siguiente y queda ligado sobre la barra; el bajo nunca
+    // se pisa a sí mismo
+    {
+        proc.chooseGenre (genreIndex ("salsa"));
+        setParam (proc, pid::rhythm, 2.0f);
+        proc.setGroove (0);
+        pump (40);
+        const auto& h = proc.harmony();
+        auto perf = h.performance();
+        std::vector<NoteEvent> bass;
+        for (auto& e : perf) if (e.track == NoteEvent::bass) bass.push_back (e);
+        std::sort (bass.begin(), bass.end(), [] (const NoteEvent& a, const NoteEvent& b) { return a.start < b.start; });
+        bool mono = ! bass.empty();
+        for (size_t k = 0; k + 1 < bass.size(); ++k)
+            if (bass[k].end > bass[k + 1].start + 0.05) mono = false;
+        check (mono, "salsa: el bajo es una sola línea (" + juce::String ((int) bass.size()) + " notas)");
+
+        int changes = 0, tied = 0;
+        for (int i = 0; i + 1 < h.numSlots(); ++i)
+        {
+            if (pcOf (h.bassAt (i)) == pcOf (h.bassAt (i + 1))) continue;
+            ++changes;
+            const double end = h.slot (i).end;
+            for (auto& e : bass)
+                if (e.start > end - 1.5 && e.start < end - 0.5 && e.end > end + 0.5 && pcOf (e.midi) == pcOf (h.bassAt (i + 1)))
+                {
+                    ++tied;
+                    break;
+                }
+        }
+        check (changes > 0 && tied == changes,
+               "salsa: el tumbao anticipa y liga cada cambio (" + juce::String (tied) + " de " + juce::String (changes) + ")");
+        proc.setGroove (0);
+    }
+
     // RITMO y SONIDO
     for (int r = 0; r < numRhythms; ++r)
     {

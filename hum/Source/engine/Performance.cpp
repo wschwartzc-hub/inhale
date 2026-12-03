@@ -62,6 +62,10 @@ std::vector<NoteEvent> Harmonizer::performance() const
 
     auto bassPitch = [&] (int pc, int octaveUp = 0) { return def->bassLow + pcOf (pc - def->bassLow) + 12 * octaveUp; };
 
+    // nota de bajo anticipada (N) que sigue sonando sobre la barra hasta el próximo golpe del tramo siguiente
+    double carryOn = -1;
+    int carryMidi = -1;
+
     for (int i = 0; i < n; ++i)
     {
         const auto& sl = slots[(size_t) i];
@@ -69,7 +73,7 @@ std::vector<NoteEvent> Harmonizer::performance() const
         const auto& v = voicings[(size_t) i];
         const int root = c.root;
         const int bassNote = basses[(size_t) i];
-        const auto& next = chosenChords[(size_t) juce::jmin (n - 1, i + 1)];
+        const int nextBass = basses[(size_t) juce::jmin (n - 1, i + 1)];
         const double s0 = sl.start, s1 = sl.end;
 
         // ------------------------------------------------------------ bajo sostenido (para los ritmos sin patrón de bajo)
@@ -80,9 +84,11 @@ std::vector<NoteEvent> Harmonizer::performance() const
         {
             const int steps = groove.steps;
             const int first = (int) std::ceil ((s0 - origin) / step - 1e-6), last = (int) std::ceil ((s1 - origin) / step - 1e-6);
-            double chordOn = -1, bassOn = -1;
+            double chordOn = -1, bassOn = carryOn;
             float chordVel = 0.8f;
-            int bassMidi = bassNote;
+            int bassMidi = carryOn >= 0 ? carryMidi : bassNote;
+            bool anticipating = false;
+            carryOn = -1;
             auto closeChord = [&] (double t) { if (chordOn >= 0) out.chord (v, chordOn, t, chordVel); chordOn = -1; };
             auto closeBass = [&] (double t) { if (bassOn >= 0) out.add (NoteEvent::bass, bassMidi, bassOn, t, 0.9f); bassOn = -1; };
             for (int k = first; k < last; ++k)
@@ -103,24 +109,23 @@ std::vector<NoteEvent> Harmonizer::performance() const
                     else if (ch == '.') closeChord (t);
                 }
                 const auto b = groove.bass[j];
+                // N y A miran al acorde siguiente solo en el último compás antes del cambio; antes, a este mismo
+                const bool nearChange = i + 1 < n && s1 - t <= bar + 1e-6;
+                const int target = nearChange ? nextBass : bassNote;
                 if (b == '.') closeBass (t);
-                else if (b != '-' || atStart)
+                else if (b != '-' || (atStart && bassOn < 0))
                 {
                     closeBass (t);
                     int m = bassNote;
+                    anticipating = false;
                     switch (b)
                     {
                         case 'F': m = bassPitch (fifthOf (c)); break;
                         case 'O': m = bassNote + 12; break;
                         case '3': m = bassPitch (thirdOf (c)); break;
                         case '7': { const int s = seventhOf (c); m = s >= 0 ? bassPitch (s) : bassNote + 12; break; }
-                        case 'N': m = bassPitch (next.bassPc()); break;
-                        case 'A':
-                        {
-                            const int target = bassPitch (next.bassPc());
-                            m = target > bassNote ? target - 1 : target + 1;
-                            break;
-                        }
+                        case 'N': m = target; anticipating = nearChange; break;
+                        case 'A': m = target > bassNote ? target - 1 : target + 1; break;
                         default: m = bassNote; break;
                     }
                     bassMidi = m;
@@ -128,7 +133,8 @@ std::vector<NoteEvent> Harmonizer::performance() const
                 }
             }
             closeChord (s1);
-            closeBass (s1);
+            if (anticipating && bassOn >= 0) { carryOn = bassOn; carryMidi = bassMidi; }   // la liga el tramo siguiente
+            else closeBass (s1);
         };
 
         switch (rhythm)
@@ -206,6 +212,7 @@ std::vector<NoteEvent> Harmonizer::performance() const
         }
         juce::ignoreUnused (root);
     }
+    if (carryOn >= 0) out.add (NoteEvent::bass, carryMidi, carryOn, slots.back().end, 0.9f);
 
     // ------------------------------------------------------------ melodía (lo que cantaste, en semicorcheas)
     for (auto& nt : notes)

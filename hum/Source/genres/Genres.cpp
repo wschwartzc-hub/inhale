@@ -1,5 +1,6 @@
 #include "Genre.h"
 #include "data/GenreData.h"
+#include <cstring>
 #include <set>
 
 namespace hum
@@ -308,7 +309,8 @@ juce::StringArray validateGenres()
             if (! validSteps (gr.bass, "RFO37AN-.", b)) err ("ritmo de bajo '" + juce::String (gr.bass) + "': 16 o 32 pasos de R F O 3 7 A N - .");
             if (a != b) err ("ritmo de acordes y de bajo con distinto largo");
             if (gr.chords != nullptr && gr.chords[0] == '-') err ("ritmo de acordes que empieza con '-'");
-            if (gr.bass != nullptr && gr.bass[0] == '-') err ("ritmo de bajo que empieza con '-'");
+            if (gr.bass != nullptr && gr.bass[0] == '-' && std::strchr (gr.bass, 'N') == nullptr)
+                err ("ritmo de bajo que empieza con '-' sin una anticipación (N) que ligar");
         }
 
         auto in = [&] (const char* what, float v, float lo, float hi) { if (v < lo || v > hi) err (juce::String (what) + " fuera de rango"); };
