@@ -1,0 +1,24 @@
+{{PRODUCT_NAME}} {{VERSION}} quedó instalado.
+
+DÓNDE QUEDÓ
+  Plugin VST3:  C:\Program Files\Common Files\VST3\{{PRODUCT_NAME}}.vst3
+  App:          menú Inicio → {{PRODUCT_NAME}}
+  Tus presets:  Documentos\{{COMPANY_NAME}}\{{PRODUCT_NAME}}\Presets
+  Throws:       Música\{{PRODUCT_NAME}} Throws
+
+CÓMO ENCONTRARLO EN TU DAW
+  Ableton Live, Cubase, Reaper, Studio One, Bitwig: se detecta solo al abrir; si no, vuelve a escanear plugins.
+  FL Studio: Options → Manage plugins → Find more plugins.
+  Fabricante: {{COMPANY_NAME}}.
+
+EN 4 PASOS
+  1. Pon {{PRODUCT_NAME}} como efecto en tu pista de voz.
+  2. Pulsa REC y dale play a tu DAW: graba la toma mientras suena (vuelve a pulsar REC para terminar).
+     También puedes soltar un archivo de audio en la pantalla TOMA.
+  3. Arrastra sobre la voz para marcar una región (doble clic = la palabra entera; hasta 8 REGIONES).
+  4. Elige el EFECTO de la región, su COLA, PATRÓN y ESPACIO. Con IN encendido el throw suena en su lugar
+     al reproducir; o arrástralo a una pista con ARRASTRA AL DAW (CON VOZ o SOLO EFECTO),
+     o lleva la voz con todas las regiones con PISTA COMPLETA.
+
+El idioma de la interfaz se cambia con EN | ES en la barra de arriba.
+Para desinstalar: Configuración → Aplicaciones → {{PRODUCT_NAME}} → Desinstalar. Tus presets y throws no se borran.

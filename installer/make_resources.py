@@ -7,13 +7,40 @@ de terceros, en español e inglés.
   <out>/win/   textos del instalador de Windows: licencias y "cómo empezar" (UTF-8 con BOM)
   <out>/Licencias.txt   licencia completa (español + inglés) y avisos de terceros, en texto plano
 
+Sirve para los dos plugins: --product inhale (el de siempre, si no se indica) o --product exhale.
+
 Uso:
-  python3 installer/make_resources.py --juce RUTA_A_JUCE --out CARPETA [--version 0.1.0]
+  python3 installer/make_resources.py --juce RUTA_A_JUCE --out CARPETA [--version 0.1.0] [--product exhale]
 """
 import argparse, datetime, html, os, re, shutil, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEMPLATES = os.path.join(ROOT, "installer", "templates")
+
+# Lo que cambia de un plugin a otro. Las plantillas compartidas (distribution.xml, uninstall.command,
+# style.css) están en installer/templates; las páginas y el "cómo empezar" de cada plugin, en su carpeta
+# de plantillas (<carpeta>/es y <carpeta>/en).
+PRODUCTS = {
+    "inhale": {
+        "env": ["product.env"],
+        "cmake": ("CMakeLists.txt", "Inhale"),
+        "templates": TEMPLATES,
+        "assets": os.path.join(ROOT, "installer", "assets"),
+        # qué exporta el plugin (licencia y desinstalador)
+        "vars": {"EXPORTS": "swells", "EXPORT_FOLDER": "INHALE Swells"},
+        "lang": {"es": {"EXPORT_ITEM": "un swell"}, "en": {"EXPORT_ITEM": "a swell"}},
+    },
+    "exhale": {
+        # el product.env de exhale/ se suma al de la raíz (contacto y jurisdicción son los mismos)
+        "env": ["product.env", os.path.join("exhale", "product.env")],
+        "cmake": (os.path.join("exhale", "CMakeLists.txt"), "Exhale"),
+        "templates": os.path.join(ROOT, "installer", "exhale", "templates"),
+        "assets": os.path.join(ROOT, "installer", "exhale", "assets"),
+        "vars": {"EXPORTS": "throws", "EXPORT_FOLDER": "EXHALE Throws"},
+        "lang": {"es": {"EXPORT_ITEM": "un throw o la pista completa"},
+                 "en": {"EXPORT_ITEM": "a throw or the full track"}},
+    },
+}
 
 
 def read_env(path):
@@ -28,9 +55,10 @@ def read_env(path):
     return env
 
 
-def project_version():
-    with open(os.path.join(ROOT, "CMakeLists.txt"), encoding="utf-8") as f:
-        m = re.search(r"project\(\s*Inhale\s+VERSION\s+([0-9.]+)", f.read())
+def project_version(prod):
+    cmake, project = prod["cmake"]
+    with open(os.path.join(ROOT, cmake), encoding="utf-8") as f:
+        m = re.search(r"project\(\s*" + project + r"\s+VERSION\s+([0-9.]+)", f.read())
     return m.group(1) if m else "0.1.0"
 
 
@@ -153,69 +181,23 @@ STRINGS = {
     },
 }
 
-# "Cómo empezar" que el instalador de Windows muestra al terminar
-WIN_AFTER = {
-    "es": """{{PRODUCT_NAME}} {{VERSION}} quedó instalado.
-
-DÓNDE QUEDÓ
-  Plugin VST3:  C:\\Program Files\\Common Files\\VST3\\{{PRODUCT_NAME}}.vst3
-  App:          menú Inicio → {{PRODUCT_NAME}}
-  Tus presets:  Documentos\\{{COMPANY_NAME}}\\{{PRODUCT_NAME}}\\Presets
-  Swells:       Música\\{{PRODUCT_NAME}} Swells
-
-CÓMO ENCONTRARLO EN TU DAW
-  Ableton Live, Cubase, Reaper, Studio One, Bitwig: se detecta solo al abrir; si no, vuelve a escanear plugins.
-  FL Studio: Options → Manage plugins → Find more plugins.
-  Fabricante: {{COMPANY_NAME}}.
-
-EN 4 PASOS
-  1. Pon {{PRODUCT_NAME}} como efecto en tu pista de voz.
-  2. Pulsa REC y dale play a tu DAW: graba la toma mientras suena (vuelve a pulsar REC para terminar).
-     También puedes soltar un archivo de audio en la pantalla TOMA.
-  3. Haz clic en una palabra (con Mayús eliges varias).
-  4. Elige MODO, PATRÓN y ESPACIO. Con IN encendido el swell suena antes de cada palabra al reproducir;
-     o arrástralo a una pista con ARRASTRA AL DAW.
-
-El idioma de la interfaz se cambia con EN | ES en la barra de arriba.
-Para desinstalar: Configuración → Aplicaciones → {{PRODUCT_NAME}} → Desinstalar. Tus presets y swells no se borran.
-""",
-    "en": """{{PRODUCT_NAME}} {{VERSION}} is installed.
-
-WHERE IT WENT
-  VST3 plugin:  C:\\Program Files\\Common Files\\VST3\\{{PRODUCT_NAME}}.vst3
-  App:          Start menu → {{PRODUCT_NAME}}
-  Your presets: Documents\\{{COMPANY_NAME}}\\{{PRODUCT_NAME}}\\Presets
-  Swells:       Music\\{{PRODUCT_NAME}} Swells
-
-FINDING IT IN YOUR DAW
-  Ableton Live, Cubase, Reaper, Studio One, Bitwig: found automatically on launch; otherwise rescan plugins.
-  FL Studio: Options → Manage plugins → Find more plugins.
-  Manufacturer: {{COMPANY_NAME}}.
-
-IN 4 STEPS
-  1. Put {{PRODUCT_NAME}} as an effect on your vocal track.
-  2. Press REC and play your DAW: it records the take as it plays (press REC again to stop).
-     You can also drop an audio file onto the TAKE display.
-  3. Click a word (hold Shift to pick several).
-  4. Choose MODE, PATTERN and SPACE. With IN on, the swell plays before every word on playback;
-     or drag it onto a track with DRAG TO DAW.
-
-Switch the interface language with EN | ES in the top bar.
-To uninstall: Settings → Apps → {{PRODUCT_NAME}} → Uninstall. Your presets and swells are kept.
-""",
-}
-
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--juce", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--version", default=None)
+    ap.add_argument("--product", choices=sorted(PRODUCTS), default="inhale")
     a = ap.parse_args()
+    prod = PRODUCTS[a.product]
+    templates = prod["templates"]
 
-    env = read_env(os.path.join(ROOT, "product.env"))
+    env = {}
+    for path in prod["env"]:
+        env.update(read_env(os.path.join(ROOT, path)))
     v = dict(env)
-    v["VERSION"] = a.version or project_version()
+    v.update(prod["vars"])
+    v["VERSION"] = a.version or project_version(prod)
     v["YEAR"] = str(datetime.date.today().year)
     v.setdefault("JURISDICTION_LAW_EN", v.get("JURISDICTION_LAW", ""))
     v.setdefault("JURISDICTION_COURTS_EN", v.get("JURISDICTION_COURTS", ""))
@@ -242,6 +224,7 @@ def main():
 
     for lang in ("es", "en"):
         vl = dict(v)
+        vl.update(prod["lang"][lang])
         vl["CONTACT_SECTION"] = contact(lang)
         md = eula(lang, vl)
         title, intro = TP_INTRO[lang]
@@ -253,7 +236,7 @@ def main():
               page(title, md_to_html(md) + f"<hr><h2>{title}</h2><p>{intro}</p>" + tp_html, lang))
         for name in ("welcome", "readme", "conclusion"):
             write(os.path.join(lproj, f"{name}.html"),
-                  page(vl["PRODUCT_NAME"], fill(rd(TEMPLATES, lang, f"{name}.html"), vl), lang))
+                  page(vl["PRODUCT_NAME"], fill(rd(templates, lang, f"{name}.html"), vl), lang))
         strings = "".join(f'"{k}" = "{fill(s, vl)}";\n' for k, s in STRINGS[lang].items())
         write(os.path.join(lproj, "Localizable.strings"), strings, encoding="utf-16")
 
@@ -262,7 +245,8 @@ def main():
         for n, t in tp_win:
             tp_txt += f"\n\n{n}\n{'-' * len(n)}\n\n{t}\n"
         write(os.path.join(win, f"license_{lang}.txt"), md_to_text(md) + tp_txt, encoding="utf-8-sig")
-        write(os.path.join(win, f"after_{lang}.txt"), fill(WIN_AFTER[lang], vl), encoding="utf-8-sig")
+        with open(os.path.join(templates, lang, "after.txt"), encoding="utf-8") as f:
+            write(os.path.join(win, f"after_{lang}.txt"), fill(f.read(), vl), encoding="utf-8-sig")
 
         full_text += md_to_text(md) + "\n\n\n"
 
@@ -276,12 +260,12 @@ def main():
 
     # macOS: fondos, distribution.xml y desinstalador
     for img in ("background.png", "background-dark.png", "background@2x.png", "background-dark@2x.png"):
-        shutil.copy(os.path.join(ROOT, "installer", "assets", img), os.path.join(mac, img))
+        shutil.copy(os.path.join(prod["assets"], img), os.path.join(mac, img))
     write(os.path.join(mac, "distribution.xml"),
           fill(rd(TEMPLATES, "distribution.xml"), {k: html.escape(val) for k, val in v.items()}) + "\n")
     write(os.path.join(mac, "uninstall.command"), fill(rd(TEMPLATES, "uninstall.command"), v) + "\n")
 
-    print("recursos listos en", out, "· versión", v["VERSION"])
+    print(v["PRODUCT_NAME"] + ": recursos listos en", out, "· versión", v["VERSION"])
 
 
 if __name__ == "__main__":

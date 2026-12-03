@@ -1,0 +1,23 @@
+{{PRODUCT_NAME}} {{VERSION}} is installed.
+
+WHERE IT WENT
+  VST3 plugin:  C:\Program Files\Common Files\VST3\{{PRODUCT_NAME}}.vst3
+  App:          Start menu → {{PRODUCT_NAME}}
+  Your presets: Documents\{{COMPANY_NAME}}\{{PRODUCT_NAME}}\Presets
+  Swells:       Music\{{PRODUCT_NAME}} Swells
+
+FINDING IT IN YOUR DAW
+  Ableton Live, Cubase, Reaper, Studio One, Bitwig: found automatically on launch; otherwise rescan plugins.
+  FL Studio: Options → Manage plugins → Find more plugins.
+  Manufacturer: {{COMPANY_NAME}}.
+
+IN 4 STEPS
+  1. Put {{PRODUCT_NAME}} as an effect on your vocal track.
+  2. Press REC and play your DAW: it records the take as it plays (press REC again to stop).
+     You can also drop an audio file onto the TAKE display.
+  3. Click a word (hold Shift to pick several).
+  4. Choose MODE, PATTERN and SPACE. With IN on, the swell plays before every word on playback;
+     or drag it onto a track with DRAG TO DAW.
+
+Switch the interface language with EN | ES in the top bar.
+To uninstall: Settings → Apps → {{PRODUCT_NAME}} → Uninstall. Your presets and swells are kept.

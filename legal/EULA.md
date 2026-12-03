@@ -12,7 +12,7 @@ El Software se licencia, no se vende. El Titular conserva todos los derechos que
 
 ## 2. Tu música es tuya
 
-Todo el audio que produzcas o proceses con el Software, incluidas tus grabaciones, los swells que genere a partir de ellas, tus mezclas y tus canciones, te pertenece. Puedes usarlo, publicarlo y venderlo sin pagar regalías ni dar crédito al Titular.
+Todo el audio que produzcas o proceses con el Software, incluidas tus grabaciones, los {{EXPORTS}} que genere a partir de ellas, tus mezclas y tus canciones, te pertenece. Puedes usarlo, publicarlo y venderlo sin pagar regalías ni dar crédito al Titular.
 
 Los presets que tú guardes también son tuyos. Los presets de fábrica son parte del Software y no pueden venderse ni distribuirse por separado.
 
@@ -38,7 +38,7 @@ El Software incluye componentes de terceros que se distribuyen bajo sus propias 
 
 El Software no se conecta a internet, no recopila datos personales y no envía información sobre ti, tu computadora o tus proyectos.
 
-El audio que grabes con el Software se guarda únicamente en tu computadora: dentro del proyecto de tu DAW y, cuando arrastras o exportas un swell, como archivo WAV en la carpeta Música/INHALE Swells. Tus ajustes y presets también se guardan solo en tu computadora.
+El audio que grabes con el Software se guarda únicamente en tu computadora: dentro del proyecto de tu DAW y, cuando arrastras o exportas {{EXPORT_ITEM}}, como archivo WAV en la carpeta Música/{{EXPORT_FOLDER}}. Tus ajustes y presets también se guardan solo en tu computadora.
 
 ## 7. Actualizaciones y soporte
 

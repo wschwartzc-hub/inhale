@@ -16,7 +16,7 @@ echo "    /Library/Audio/Plug-Ins/VST3/{{PRODUCT_NAME}}.vst3"
 echo "    /Library/Audio/Plug-Ins/Components/{{PRODUCT_NAME}}.component"
 echo "    /Applications/{{PRODUCT_NAME}}.app"
 echo ""
-msg "Tus presets y tus swells exportados NO se borran." "Your presets and exported swells are NOT deleted."
+msg "Tus presets y tus {{EXPORTS}} exportados NO se borran." "Your presets and exported {{EXPORTS}} are NOT deleted."
 echo ""
 if [ "$ES" = 1 ]; then read -r -p "  ¿Continuar? (s/n) " answer; else read -r -p "  Continue? (y/n) " answer; fi
 case "$answer" in

@@ -12,7 +12,7 @@ The Software is licensed, not sold. The Owner keeps every right not expressly gr
 
 ## 2. Your music is yours
 
-All audio you produce or process with the Software, including your recordings, the swells it generates from them, your mixes and your songs, belongs to you. You may use, publish and sell it without paying royalties or giving credit to the Owner.
+All audio you produce or process with the Software, including your recordings, the {{EXPORTS}} it generates from them, your mixes and your songs, belongs to you. You may use, publish and sell it without paying royalties or giving credit to the Owner.
 
 Presets you save are also yours. Factory presets are part of the Software and may not be sold or distributed separately.
 
@@ -38,7 +38,7 @@ The Software includes third-party components distributed under their own license
 
 The Software does not connect to the internet, does not collect personal data and does not send any information about you, your computer or your projects.
 
-Audio you record with the Software is stored only on your computer: inside your DAW project and, when you drag or export a swell, as a WAV file in the Music/INHALE Swells folder. Your settings and presets are also stored only on your computer.
+Audio you record with the Software is stored only on your computer: inside your DAW project and, when you drag or export {{EXPORT_ITEM}}, as a WAV file in the Music/{{EXPORT_FOLDER}} folder. Your settings and presets are also stored only on your computer.
 
 ## 7. Updates and support
 

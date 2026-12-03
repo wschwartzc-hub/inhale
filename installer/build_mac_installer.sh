@@ -2,10 +2,13 @@
 # Arma el instalador de macOS (.pkg) y el disco (.dmg) a partir de los plugins ya compilados.
 #
 # Uso (desde la raíz del proyecto, después de compilar en Release):
-#   JUCE_DIR=build/_deps/juce-src bash installer/build_mac_installer.sh
+#   JUCE_DIR=build/_deps/juce-src bash installer/build_mac_installer.sh            -> INHALE
+#   JUCE_DIR=build/_deps/juce-src bash installer/build_mac_installer.sh exhale     -> EXHALE
 #
 # Variables opcionales:
-#   ARTEFACTS_DIR           carpeta con VST3/, AU/ y Standalone/ (por defecto build/Inhale_artefacts/Release)
+#   PRODUCT                 inhale (por defecto) o exhale; también se puede pasar como primer argumento
+#   ARTEFACTS_DIR           carpeta con VST3/, AU/ y Standalone/ (por defecto build/Inhale_artefacts/Release,
+#                           o build/exhale/Exhale_artefacts/Release para EXHALE)
 #   OUT_DIR                 dónde dejar el resultado (por defecto dist/)
 #   DEVELOPER_ID_APP        "Developer ID Application: Nombre (TEAMID)"  -> firma los plugins y la app
 #   DEVELOPER_ID_INSTALLER  "Developer ID Installer: Nombre (TEAMID)"    -> firma el .pkg
@@ -15,11 +18,26 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PRODUCT="${1:-${PRODUCT:-inhale}}"
+
+# Cada plugin: su carpeta (product.env y CMakeLists.txt), su proyecto de CMake y dónde quedan sus binarios.
+# EXHALE toma de su product.env el nombre y el identificador; el resto (contacto, leyes) viene del de la raíz.
+case "$PRODUCT" in
+    inhale) PRODUCT_DIR="$ROOT";        CMAKE_PROJECT="Inhale"; DEFAULT_ART="$ROOT/build/Inhale_artefacts/Release" ;;
+    exhale) PRODUCT_DIR="$ROOT/exhale"; CMAKE_PROJECT="Exhale"; DEFAULT_ART="$ROOT/build/exhale/Exhale_artefacts/Release" ;;
+    *) echo "Producto desconocido: $PRODUCT (usa inhale o exhale)"; exit 1 ;;
+esac
+
 # shellcheck disable=SC1091
 source "$ROOT/product.env"
+if [ "$PRODUCT_DIR" != "$ROOT" ]; then
+    # shellcheck disable=SC1091
+    source "$PRODUCT_DIR/product.env"
+fi
 
-VERSION="$(sed -nE 's/^project\(Inhale VERSION ([0-9.]+).*/\1/p' "$ROOT/CMakeLists.txt")"
-ART="${ARTEFACTS_DIR:-$ROOT/build/Inhale_artefacts/Release}"
+VERSION="$(sed -nE "s/^project\\($CMAKE_PROJECT VERSION ([0-9.]+).*/\\1/p" "$PRODUCT_DIR/CMakeLists.txt")"
+[ -n "$VERSION" ] || { echo "No encontré la versión de $CMAKE_PROJECT en $PRODUCT_DIR/CMakeLists.txt"; exit 1; }
+ART="${ARTEFACTS_DIR:-$DEFAULT_ART}"
 OUT="${OUT_DIR:-$ROOT/dist}"
 JUCE_DIR="${JUCE_DIR:-$ROOT/build/_deps/juce-src}"
 WORK="$(mktemp -d)"
@@ -86,7 +104,7 @@ make_component au   "/Library/Audio/Plug-Ins/Components" "$ROOT/installer/script
 make_component app  "/Applications"
 
 # --- 3. Textos (español e inglés), licencia y distribution.xml ----------------------------------
-python3 "$ROOT/installer/make_resources.py" --juce "$JUCE_DIR" --out "$WORK/gen" --version "$VERSION"
+python3 "$ROOT/installer/make_resources.py" --product "$PRODUCT" --juce "$JUCE_DIR" --out "$WORK/gen" --version "$VERSION"
 RES="$WORK/gen/mac"
 mv "$RES/distribution.xml" "$WORK/distribution.xml"
 mv "$RES/uninstall.command" "$WORK/uninstall.command"

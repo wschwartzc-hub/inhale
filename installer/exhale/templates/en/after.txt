@@ -1,0 +1,24 @@
+{{PRODUCT_NAME}} {{VERSION}} is installed.
+
+WHERE IT WENT
+  VST3 plugin:  C:\Program Files\Common Files\VST3\{{PRODUCT_NAME}}.vst3
+  App:          Start menu → {{PRODUCT_NAME}}
+  Your presets: Documents\{{COMPANY_NAME}}\{{PRODUCT_NAME}}\Presets
+  Throws:       Music\{{PRODUCT_NAME}} Throws
+
+FINDING IT IN YOUR DAW
+  Ableton Live, Cubase, Reaper, Studio One, Bitwig: found automatically on launch; otherwise rescan plugins.
+  FL Studio: Options → Manage plugins → Find more plugins.
+  Manufacturer: {{COMPANY_NAME}}.
+
+IN 4 STEPS
+  1. Put {{PRODUCT_NAME}} as an effect on your vocal track.
+  2. Press REC and play your DAW: it records the take as it plays (press REC again to stop).
+     You can also drop an audio file onto the TAKE display.
+  3. Drag over the voice to mark a region (double-click = the whole word; up to 8 REGIONS).
+  4. Pick the region's EFFECT, its TAIL, PATTERN and SPACE. With IN on, the throw plays in place on
+     playback; or drag it onto a track with DRAG TO DAW (WITH VOICE or EFFECT ONLY),
+     or take the vocal with every region with FULL TRACK.
+
+Switch the interface language with EN | ES in the top bar.
+To uninstall: Settings → Apps → {{PRODUCT_NAME}} → Uninstall. Your presets and throws are kept.
