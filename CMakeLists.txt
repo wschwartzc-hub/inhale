@@ -156,3 +156,10 @@ option(ECO_BUILD_EXHALE "Compilar también EXHALE" ON)
 if (ECO_BUILD_EXHALE)
     add_subdirectory(exhale)
 endif()
+
+# ---------------------------------------------------------------------------------------------
+# HUM (de la voz a los acordes): plugin hermano, comparte la toma y las piezas de la interfaz.
+option(ECO_BUILD_HUM "Compilar también HUM" ON)
+if (ECO_BUILD_HUM)
+    add_subdirectory(hum)
+endif()

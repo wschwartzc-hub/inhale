@@ -1,0 +1,60 @@
+# HUM: de la voz a los acordes (hermano de INHALE y EXHALE).
+# Se compila desde el CMakeLists.txt de la raíz, que ya trae JUCE.
+
+project(Hum VERSION 0.1.0 LANGUAGES C CXX)
+
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/product.env" HUM_ENV_LINES REGEX "^[A-Z_]+=")
+foreach(line IN LISTS HUM_ENV_LINES)
+    if (line MATCHES "^([A-Z_]+)=\"?([^\"]*)\"?$")
+        set(HUM_${CMAKE_MATCH_1} "${CMAKE_MATCH_2}")
+    endif()
+endforeach()
+
+set(ROOT ${CMAKE_CURRENT_SOURCE_DIR}/..)
+
+# Teoría y géneros: no dependen del audio ni de la interfaz.
+set(HUM_GENRE_DATA
+    Source/genres/data/Pop.cpp
+    Source/genres/data/Trap.cpp
+    Source/genres/data/RnB.cpp
+    Source/genres/data/NeoSoul.cpp
+    Source/genres/data/Reggaeton.cpp
+    Source/genres/data/Dembow.cpp
+    Source/genres/data/Afrobeats.cpp
+    Source/genres/data/Amapiano.cpp
+    Source/genres/data/House.cpp
+    Source/genres/data/LoFi.cpp
+    Source/genres/data/Gospel.cpp
+    Source/genres/data/Drill.cpp
+    Source/genres/data/Bachata.cpp
+    Source/genres/data/Corridos.cpp
+    Source/genres/data/Salsa.cpp
+    Source/genres/data/Balada.cpp
+    Source/genres/data/Edm.cpp
+    Source/genres/data/Cine.cpp
+    Source/genres/data/Jazz.cpp
+    Source/genres/data/Rock.cpp)
+
+set(HUM_CORE
+    Source/theory/Theory.cpp
+    Source/genres/Genres.cpp
+    ${HUM_GENRE_DATA})
+
+# ---------------------------------------------------------------------------------------------
+# Comprobación de la teoría y de la biblioteca de géneros (compila en segundos).
+#   HumGenreCheck                 todo
+#   HumGenreCheck --genre pop     solo un género
+#   HumGenreCheck --dump pop C    lista las progresiones de un género en una tonalidad
+if (INHALE_BUILD_TESTS)
+    juce_add_console_app(HumGenreCheck PRODUCT_NAME "HumGenreCheck")
+    target_sources(HumGenreCheck PRIVATE tests/GenreCheck.cpp ${HUM_CORE})
+    target_include_directories(HumGenreCheck PRIVATE Source)
+    target_compile_definitions(HumGenreCheck PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_STANDALONE_APPLICATION=1)
+    if (MSVC)
+        target_compile_options(HumGenreCheck PRIVATE /utf-8)
+    endif()
+    target_link_libraries(HumGenreCheck PRIVATE
+        juce::juce_core
+        juce::juce_recommended_config_flags
+        juce::juce_recommended_warning_flags)
+endif()
