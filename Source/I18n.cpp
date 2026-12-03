@@ -72,4 +72,19 @@ juce::String T (const char* es, const char* en)
 {
     return juce::String::fromUTF8 (english() ? en : es);
 }
+
+juce::String upper (const juce::String& s)
+{
+    juce::String out;
+    out.preallocateBytes (s.getNumBytesAsUTF8() + 4);
+    for (auto p = s.getCharPointer(); ! p.isEmpty();)
+    {
+        auto c = p.getAndAdvance();
+        if (c >= 'a' && c <= 'z')                       c -= 32;
+        else if (c >= 0xe0 && c <= 0xfe && c != 0xf7)   c -= 32;    // à..þ (latín 1)
+        else if (c > 127)                               c = juce::CharacterFunctions::toUpperCase (c);
+        out += c;
+    }
+    return out;
+}
 } // namespace inhale

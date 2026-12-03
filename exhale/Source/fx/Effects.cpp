@@ -6,8 +6,11 @@ namespace exhale::fx
 std::vector<double> Context::patternSteps() const
 {
     if (pattern <= 0) return {};
-    // los ritmos de EXHALE son los de INHALE (mismo orden, sin PROPIO)
-    return inhale::patternSteps (pattern, 0, 0, seed);
+    // FRENA: lo contrario de ACELERA de INHALE (allá los golpes se juntan hacia la palabra; acá se separan
+    // después de ella)
+    if (pattern == 9) return { 0, 1, 2, 3, 4, 6, 8, 12 };
+    // los demás ritmos son los de INHALE (mismo orden, sin PROPIO)
+    return inhale::patternSteps (juce::jlimit (0, 10, pattern), 0, 0, seed);
 }
 
 Buffer process (int family, int effect, const Buffer& in, const Context& ctx)

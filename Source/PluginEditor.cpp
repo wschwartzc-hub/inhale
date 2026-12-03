@@ -157,7 +157,7 @@ Rack::Rack (InhaleProcessor& p)
     dragKey.onDragOut = [this] { dragSwellOut (&dragKey); };
     dragKey.onClick = [this] { saveSwellAndReveal(); };
     swellDisplay.onDragOut = [this] { dragSwellOut (&swellDisplay); };
-    takeDisplay.onError = [this] (const juce::String& e) { toolbar.showMessage (e.toUpperCase(), 6000); };
+    takeDisplay.onError = [this] (const juce::String& e) { toolbar.showMessage (inhale::upper (e), 6000); };
 
 
     // REC · LENGTH · LISTEN
@@ -298,7 +298,7 @@ void Rack::dragSwellOut (juce::Component* sourceComp)
         toolbar.showMessage (T ("NO HAY SWELL PARA ARRASTRAR", "NO SWELL TO DRAG"));
         return;
     }
-    toolbar.showMessage (T ("SUÉLTALO EN UNA PISTA: ", "DROP IT ON A TRACK: ") + f.getFileName().toUpperCase());
+    toolbar.showMessage (T ("SUÉLTALO EN UNA PISTA: ", "DROP IT ON A TRACK: ") + inhale::upper (f.getFileName()));
     if (! juce::DragAndDropContainer::performExternalDragDropOfFiles ({ f.getFullPathName() }, false, sourceComp))
         f.revealToUser();
 }
@@ -311,7 +311,7 @@ void Rack::saveSwellAndReveal()
         toolbar.showMessage (T ("NO HAY SWELL TODAVÍA", "NO SWELL YET"));
         return;
     }
-    toolbar.showMessage (T ("GUARDADO: ", "SAVED: ") + f.getFileName().toUpperCase(), 6000);
+    toolbar.showMessage (T ("GUARDADO: ", "SAVED: ") + inhale::upper (f.getFileName()), 6000);
     f.revealToUser();
 }
 
@@ -328,7 +328,7 @@ void Rack::exportSwell()
     {
         if (safe == nullptr || fc.getResult() == juce::File()) return;
         const auto f = safe->proc.writeSwellFile (fc.getResult().withFileExtension ("wav"));
-        safe->toolbar.showMessage (f.existsAsFile() ? T ("EXPORTADO: ", "EXPORTED: ") + f.getFileName().toUpperCase()
+        safe->toolbar.showMessage (f.existsAsFile() ? T ("EXPORTADO: ", "EXPORTED: ") + inhale::upper (f.getFileName())
                                                     : T ("NO SE PUDO EXPORTAR", "COULD NOT EXPORT"));
     });
 }
@@ -343,7 +343,7 @@ void Rack::loadFile()
     {
         if (safe == nullptr || fc.getResult() == juce::File()) return;
         juce::String err;
-        if (! safe->proc.loadAudioFile (fc.getResult(), &err)) safe->toolbar.showMessage (err.toUpperCase(), 6000);
+        if (! safe->proc.loadAudioFile (fc.getResult(), &err)) safe->toolbar.showMessage (inhale::upper (err), 6000);
         safe->takeDisplay.fit();
     });
 }

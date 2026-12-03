@@ -380,7 +380,7 @@ void Toolbar::askPresetName()
         const auto name = safe->nameWindow->getTextEditorContents ("name").trim();
         safe->nameWindow.reset();
         if (r != 1 || name.isEmpty()) return;
-        if (safe->proc.saveUserPreset (name)) safe->showMessage (T ("PRESET GUARDADO: ", "PRESET SAVED: ") + name.toUpperCase());
+        if (safe->proc.saveUserPreset (name)) safe->showMessage (T ("PRESET GUARDADO: ", "PRESET SAVED: ") + inhale::upper (name));
         else safe->showMessage (T ("NO SE PUDO GUARDAR EL PRESET", "COULD NOT SAVE THE PRESET"));
     }), false);
 }

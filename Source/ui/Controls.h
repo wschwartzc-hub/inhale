@@ -41,7 +41,7 @@ private:
 };
 
 // Selector giratorio: palanca de baquelita y etiquetas alrededor (también la palanca de 3 posiciones).
-class Selector : public juce::Component
+class Selector : public juce::Component, public juce::SettableTooltipClient
 {
 public:
     struct Style
@@ -57,6 +57,8 @@ public:
     Selector (juce::AudioProcessorValueTreeState&, const char* paramId, Labels labels, Caption caption, Style);
     void place (float cx, float cy);
     int getIndex() const                { return index; }
+    void setDim (bool d)                { if (d != dim) { dim = d; repaint(); } }
+    std::function<void (int)> onChoose;     // si existe, elegir lo llama en vez de cambiar el parámetro
     void paint (juce::Graphics&) override;
     bool hitTest (int x, int y) override { return centre.getDistanceFrom ({ (float) x, (float) y }) <= st.r + 34.0f; }
     void mouseDown (const juce::MouseEvent&) override;
@@ -69,6 +71,7 @@ private:
     Labels labels;
     Caption caption;
     Style st;
+    bool dim = false;
     int index = 0, dragStartIndex = 0;
     float wheelAcc = 0.0f;
     juce::Point<float> centre;
@@ -77,11 +80,12 @@ private:
 };
 
 // Switch de palanca (tuerca cromada + bat negro). Arriba = encendido.
-class ToggleSwitch : public juce::Component
+class ToggleSwitch : public juce::Component, public juce::SettableTooltipClient
 {
 public:
     ToggleSwitch (juce::AudioProcessorValueTreeState&, const char* paramId, Caption top, Caption bottom);
     void place (float cx, float cy);
+    std::function<bool()> forcedOn;         // si devuelve true, se ve arriba y no se puede mover
     void paint (juce::Graphics&) override;
     void mouseDown (const juce::MouseEvent&) override;
 
@@ -128,6 +132,7 @@ public:
     std::function<void()> onClick;
     std::function<void()> onDragOut;        // si existe, arrastrar la tecla lo llama
     std::function<bool()> isEnabledFn;
+    std::function<bool()> isLitFn;          // tecla encendida (como un interruptor)
 
 private:
     Caption lab;

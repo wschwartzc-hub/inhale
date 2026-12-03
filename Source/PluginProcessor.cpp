@@ -257,7 +257,7 @@ bool InhaleProcessor::loadAudioFile (const juce::File& file, juce::String* error
     reader->read (&t->audio, 0, len, 0, true, true);
     if (reader->numChannels == 1)
         t->audio.copyFrom (1, 0, t->audio, 0, 0, len);
-    t->name = file.getFileNameWithoutExtension().toUpperCase();
+    t->name = inhale::upper (file.getFileNameWithoutExtension());
     t->timelineSec = -1.0;
     t->analyse();
     setTake (t);

@@ -93,11 +93,12 @@ void Selector::paint (juce::Graphics& g)
             p = pol (cx, cy, anchor == Anchor::middle ? st.r + 4.0f : st.r, a);
             nudge = std::abs (s) < 0.3f ? (s < 0 ? -4.0f : s > 0 ? 4.0f : 0.0f) : 0.0f;
         }
-        const auto c = i == index ? col::inkHi : col::ink;
+        const float alpha = dim ? (i == index ? 0.7f : 0.42f) : 1.0f;
+        const auto c = (i == index ? col::inkHi : col::ink).withMultipliedAlpha (alpha);
         text (g, labs[i], p.x + nudge, p.y, st.size, c, anchor, st.tracking, true, true);
     }
     lever (g, cx, cy, angleOf (index, n), st.L, st.w);
-    if (caption) label (g, caption(), cx, cy + st.captionDy);
+    if (caption) label (g, caption(), cx, cy + st.captionDy, dim ? 0.45f : 1.0f);
 }
 
 void Selector::choose (int i)
@@ -105,6 +106,7 @@ void Selector::choose (int i)
     const int n = labels().size();
     i = juce::jlimit (0, n - 1, i);
     if (i == index) return;
+    if (onChoose) { onChoose (i); return; }
     att->setValueAsCompleteGesture ((float) i);
 }
 
@@ -160,13 +162,17 @@ void ToggleSwitch::place (float cx, float cy)
 void ToggleSwitch::paint (juce::Graphics& g)
 {
     const float cx = 60.0f, cy = 72.0f;
-    text (g, top(), cx, cy - 56, 12.5f, on ? col::inkHi : col::ink, Anchor::middle, 1.4f, true, true);
-    text (g, bottom(), cx, cy + 56, 12.5f, on ? col::ink : col::inkHi, Anchor::middle, 1.4f, true, true);
-    toggle (g, cx, cy, on, 34.0f);
+    const bool locked = forcedOn && forcedOn();
+    const bool up = on || locked;
+    text (g, top(), cx, cy - 56, 12.5f, up ? col::inkHi : col::ink, Anchor::middle, 1.4f, true, true);
+    text (g, bottom(), cx, cy + 56, 12.5f, (up ? col::ink : col::inkHi).withMultipliedAlpha (locked ? 0.4f : 1.0f),
+          Anchor::middle, 1.4f, true, true);
+    toggle (g, cx, cy, up, 34.0f);
 }
 
 void ToggleSwitch::mouseDown (const juce::MouseEvent&)
 {
+    if (forcedOn && forcedOn()) return;
     att->setValueAsCompleteGesture (on ? 0.0f : 1.0f);
 }
 
@@ -207,7 +213,7 @@ void KeyButton::paint (juce::Graphics& g)
     const bool en = isEnabledFn ? isEnabledFn() : true;
     auto r = getLocalBounds().toFloat().reduced (0.5f, 0.5f).withTrimmedRight (1.5f).withTrimmedBottom (2.0f);
     if (down) r = r.translated (0.0f, 0.8f);
-    key (g, r, lab(), size, tracking, grip, false, en);
+    key (g, r, lab(), size, tracking, grip, isLitFn ? isLitFn() : false, en);
 }
 
 void KeyButton::mouseDown (const juce::MouseEvent&)
