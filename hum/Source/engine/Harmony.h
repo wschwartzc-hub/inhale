@@ -162,7 +162,17 @@ public:
     bool surprise (int slot, juce::Random&);      // otro acorde que también encaje
 
     void setFavourites (std::vector<Favourite> f) { favourites = std::move (f); }
+    const std::vector<Favourite>& getFavourites() const { return favourites; }
     Favourite favouriteFromCurrent() const;       // la progresión actual, para MÍAS
+
+    // Lo elegido y lo fijado, por pulso de inicio del tramo (para guardarlo con el proyecto).
+    const std::map<double, Chord>& pickedChoices() const { return pickedAt; }
+    const std::map<double, Chord>& lockedChoices() const { return lockedAt; }
+    void restoreChoices (std::map<double, Chord> picked, std::map<double, Chord> locked)
+    {
+        pickedAt = std::move (picked);
+        lockedAt = std::move (locked);
+    }
 
     // ------------------------------------------------------------------ ritmo y MIDI
     std::vector<NoteEvent> performance() const;   // acordes, bajo y melodía con el ritmo elegido
