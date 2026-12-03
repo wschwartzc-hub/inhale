@@ -199,6 +199,28 @@ int roleOf (const Chord& c, int pc)
     return -1;
 }
 
+NoteFit noteFitIn (const Chord& c, int pc)
+{
+    pc = pcOf (pc);
+    if (c.contains (pc)) return NoteFit::chordTone;
+    const auto tones = c.pcs();
+    for (int t : tones)
+        if (pcOf (pc - t) == 1) return NoteFit::avoid;              // b9 sobre una nota del acorde
+    auto has = [&] (int iv) { return c.contains (c.root + iv); };
+    const int i = pcOf (pc - c.root);
+    const bool minor = has (3) && ! has (4), major = has (4);
+    if (i == 6 && has (7)) return NoteFit::avoid;                    // tritono contra una quinta justa
+    switch (i)
+    {
+        case 2:  return NoteFit::tension;                            // 9ª
+        case 9:  return NoteFit::tension;                            // 6ª / 13ª
+        case 5:  return minor || ! major ? NoteFit::tension : NoteFit::passing;   // 11ª
+        case 11: return major && ! has (10) ? NoteFit::tension : NoteFit::passing;
+        case 10: return minor ? NoteFit::tension : NoteFit::passing;
+        default: return NoteFit::passing;
+    }
+}
+
 juce::String roleName (int role, bool english)
 {
     if (role == 0) return english ? "ROOT" : "FUNDAMENTAL";

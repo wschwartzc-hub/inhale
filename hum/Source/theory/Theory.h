@@ -80,6 +80,11 @@ juce::String chordLongNameIn (const Chord&, Key, bool english);
 int roleOf (const Chord&, int pc);
 juce::String roleName (int role, bool english);                        // "3ª" / "3RD"
 
+// Cómo suena una nota cantada sobre un acorde: es del acorde, es una tensión que suena bien (9ª, 6ª, 11ª en menor,
+// 7ª), es de paso, o hay que evitarla (un semitono encima de una nota del acorde, o el tritono de la fundamental).
+enum class NoteFit { chordTone, tension, passing, avoid };
+NoteFit noteFitIn (const Chord&, int pc);
+
 // ---------------------------------------------------------------------------------------------- romanos
 // Grados relativos a la escala del modo (en LA menor: i = LAm, III = DO, VI = FA, VII = SOL, V = MI mayor).
 // Gramática (la usan los datos de los géneros):

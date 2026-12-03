@@ -54,6 +54,15 @@ namespace
     }
 
     juce::String U (const char* s) { return juce::String::fromUTF8 (s); }
+
+    // Pesos del motor (afinados con HumEngineCheck --bench: 6 melodías × 20 géneros). Lo que cantas manda; el género
+    // decide entre los acordes que encajan; quedarse en el mismo acorde resta; terminar en casa suma.
+    struct TW { float fit = 9.0f, prior = 1.0f, trans = 0.8f, floor = 0.03f, clash = 0.8f, home = 2.0f; };
+    const TW& tw()
+    {
+        static const TW w;
+        return w;
+    }
 }
 
 // ---------------------------------------------------------------------------------------------- entrada
@@ -100,6 +109,8 @@ void Harmonizer::buildSlots()
     {
         const double a = juce::jmax (sl.start, n.s), b = juce::jmin (sl.end, n.e);
         if (b <= a) return;
+        // la cola de una nota que se pasa un poco del tramo (cantar un pelín largo) no cuenta
+        if (n.s < sl.start - 1.0e-6 && b - a < juce::jmin (0.3, 0.35 * (n.e - n.s))) return;
         float w = (float) juce::jmin (2.0, b - a);
         if (std::abs (n.s - sl.start) < 0.26) w *= 1.6f;                       // en el primer tiempo del tramo
         else if (n.s < sl.start) w *= 1.3f;                                      // viene sonando desde antes
@@ -140,6 +151,13 @@ void Harmonizer::buildSlots()
         while (start + unit <= first) start += unit;
         // anacrusa: si en el primer tramo solo hay notas en su último cuarto, empieza en el siguiente
         if (first > start + unit * 0.75 && first + 1e-6 < start + unit) start += unit;
+        // el final: lo que se pasa del último compás por poco (cantar un pelín largo) no abre otro tramo
+        double lastStart = first;
+        for (auto& n : ns) lastStart = juce::jmax (lastStart, n.s);
+        {
+            const double cut = start + std::floor ((last - start) / unit + 1e-6) * unit;   // tramo donde cae el final
+            if (cut > lastStart + 1e-6 && last - cut < juce::jmin (0.3, unit * 0.1)) last = cut;
+        }
         for (double t = start; t < last - 1e-6; t += unit)
             slots.push_back ({ t, t + unit, {}, -1, 0.0f });
         if (slots.empty()) slots.push_back ({ start, start + unit, {}, -1, 0.0f });
@@ -170,27 +188,25 @@ float Harmonizer::fitOf (const Chord& c, const Slot& sl) const
     for (auto& n : sl.notes)
     {
         const int pc = pcOf (n.midi);
-        const int role = roleOf (c, pc);
-        const double dur = juce::jlimit (0.0, 1.0, (n.end - n.start));
+        const double d = juce::jlimit (0.0, 2.0, n.end - n.start);     // cuánto dura la nota (las cortas son de paso)
+        const bool inKey = inScale (curKey, pc);
         double v;
-        if (role >= 0)
+        switch (noteFitIn (c, pc))
         {
-            switch (role)
-            {
-                case 0: case 3: case 5: v = 1.0; break;
-                case 7: v = 0.95; break;
-                case 6: case 2: case 4: v = 0.9; break;
-                case 9: v = 0.85; break;
-                case 13: v = 0.8; break;
-                default: v = 0.75; break;
-            }
-        }
-        else
-        {
-            const bool inKey = inScale (curKey, pc);
-            v = inKey ? 0.55 - 0.65 * dur : 0.2 - 0.7 * dur;
-            for (int t : c.pcs())                                   // un semitono sobre una nota del acorde: choca
-                if (pcOf (pc - t) == 1) { v -= 0.3 * dur; break; }
+            case NoteFit::chordTone:
+                switch (roleOf (c, pc))
+                {
+                    case 0: case 3: case 5: v = 1.0; break;
+                    case 7: v = 0.95; break;
+                    case 6: case 2: case 4: v = 0.9; break;
+                    case 9: v = 0.88; break;
+                    default: v = 0.82; break;
+                }
+                break;
+            case NoteFit::tension: v = 0.78 - 0.08 * d; break;
+            case NoteFit::passing: v = (inKey ? 0.5 : 0.25) - 0.35 * d; break;
+            case NoteFit::avoid:
+            default:               v = (inKey ? 0.2 : 0.05) - 0.6 * d; break;
         }
         double w = n.weight;
         if (n.anchor) w *= 2.0;
@@ -317,7 +333,9 @@ float Harmonizer::transition (const Candidate& a, const Candidate& b) const
         p = g.transition[m][(size_t) a.vocab][(size_t) b.vocab];
     else
         p = genericTransition (a.chord, b.chord) * (a.vocab >= 0 || b.vocab >= 0 ? 0.8f : 0.6f);
-    return 1.4f * std::log (p + 1.0e-4f);
+    float v = tw().trans * std::log (juce::jmax (p, tw().floor) + 1.0e-4f);
+    if (a.chord.root == b.chord.root) v -= tw().clash * (a.chord == b.chord ? 1.0f : 0.6f);   // quedarse quieto aburre
+    return v;
 }
 
 // ---------------------------------------------------------------------------------------------- solución
@@ -363,8 +381,8 @@ void Harmonizer::solve()
         for (auto& c : cs)
         {
             c.fit = fitOf (c.chord, sl);
-            float local = sl.evidence > 0 ? 4.0f * c.fit : 0.0f;
-            local += 1.2f * std::log (c.prior);
+            float local = sl.evidence > 0 ? tw().fit * c.fit : 0.0f;
+            local += tw().prior * std::log (c.prior);
             local += 2.0f * (set.color - def->color) * (brightnessOf (c.chord) - 0.5f);
             if (sl.anchor >= 0 && ! c.chord.contains (sl.anchor)) local -= 3.0f;
             if (set.mode == SingMode::bass && sl.anchor >= 0 && c.chord.bassPc() == pcOf (sl.anchor)) local += 0.6f;
@@ -397,7 +415,7 @@ void Harmonizer::solve()
                 endsHome = pcOf (lastNote->midi) == curKey.tonic;
             }
             if (i == 0 && tonic) local += 0.9f;
-            if (i == n - 1 && n > 1 && tonic) local += endsHome ? 1.2f : 0.3f;
+            if (i == n - 1 && n > 1 && tonic) local += endsHome ? tw().home : 0.3f;
             if (i == n - 1 && n > 1 && c.chord.root == pcOf (curKey.tonic + 7)) local += 0.15f;
             c.local = local;
         }

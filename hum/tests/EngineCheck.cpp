@@ -48,6 +48,19 @@ const auto majorTune = melody ({ { 64, 1 }, { 67, 1 }, { 72, 2 }, { 71, 1 }, { 6
                                  { 64, 1 }, { 62, 2 }, { 64, 1 }, { 65, 1 }, { 67, 2 }, { 72, 2 }, { 71, 2 }, { 69, 1 }, { 71, 1 },
                                  { 74, 2 }, { 72, 4 } });
 
+// Más melodías para medir si los acordes respetan lo cantado (también cantada tarde, como pasa de verdad).
+const auto twinkle = melody ({ { 60, 1 }, { 60, 1 }, { 67, 1 }, { 67, 1 }, { 69, 1 }, { 69, 1 }, { 67, 2 }, { 65, 1 }, { 65, 1 },
+                               { 64, 1 }, { 64, 1 }, { 62, 1 }, { 62, 1 }, { 60, 2 }, { 67, 1 }, { 67, 1 }, { 65, 1 }, { 65, 1 },
+                               { 64, 1 }, { 64, 1 }, { 62, 2 }, { 67, 1 }, { 67, 1 }, { 65, 1 }, { 65, 1 }, { 64, 1 }, { 64, 1 },
+                               { 62, 2 }, { 60, 4 } });
+const auto lateTune = melody ({ { 64, 1 }, { 67, 1 }, { 72, 1 }, { 71, 1 }, { 69, 1 }, { 67, 1 }, { 65, 1 }, { 64, 1 }, { 62, 1 },
+                                { 65, 1 }, { 69, 1 }, { 67, 1 }, { 64, 1 }, { 62, 1 }, { 60, 2 } }, 0.2);
+const auto minorHook = melody ({ { 76, 1 }, { 76, 1 }, { 74, 1 }, { 72, 1 }, { 71, 2 }, { 67, 2 }, { 69, 1 }, { 69, 1 }, { 72, 1 },
+                                 { 74, 1 }, { 76, 4 }, { 77, 2 }, { 76, 1 }, { 74, 1 }, { 72, 2 }, { 71, 2 }, { 69, 4 } });
+const auto syncoTune = melody ({ { 0, 0.5 }, { 67, 1 }, { 69, 0.5 }, { 72, 1.5 }, { 69, 0.5 }, { 0, 0.5 }, { 67, 1 }, { 64, 1.5 },
+                                 { 62, 0.5 }, { 64, 1 }, { 0, 0.5 }, { 65, 1 }, { 64, 0.5 }, { 62, 1.5 }, { 60, 0.5 }, { 62, 1 },
+                                 { 0, 0.5 }, { 67, 1 }, { 69, 0.5 }, { 72, 1.5 }, { 74, 0.5 }, { 76, 2 }, { 74, 1 }, { 72, 3 } });
+
 Settings defaultsFor (int g)
 {
     const auto* d = genre (g).def;
@@ -84,6 +97,35 @@ float meanFit (const Harmonizer& h)
         w += sl.evidence;
     }
     return w > 0 ? (float) (sum / w) : 0.0f;
+}
+
+// Lo que se canta y no está en el acorde: peso (duración y tiempo fuerte) de las notas que chocan, y cuántas notas
+// largas en tiempo fuerte quedan fuera (eso se oye mal siempre).
+struct Clash { float ratio = 0; int strong = 0, avoid = 0; };
+Clash clashOf (const Harmonizer& h)
+{
+    Clash c;
+    double bad = 0, all = 0;
+    const int bpb = h.grid().beatsPerBar;
+    for (int i = 0; i < h.numSlots(); ++i)
+        for (auto& n : h.slot (i).notes)
+        {
+            const double a = juce::jmax (n.start, h.slot (i).start), b = juce::jmin (n.end, h.slot (i).end);
+            if (b - a < 0.2) continue;
+            const double pos = std::fmod (n.start - h.grid().startBeat + 1000.0 * bpb, (double) bpb);
+            const bool strongBeat = std::abs (pos - std::round (pos)) < 0.3 && ((int) std::round (pos) % 2 == 0 || bpb == 3);
+            const double w = (b - a) * (strongBeat ? 1.5 : 1.0);
+            all += w;
+            const auto nf = noteFitIn (h.chordAt (i), n.midi);
+            if (nf == NoteFit::avoid || nf == NoteFit::passing)
+            {
+                bad += w;
+                if (strongBeat && b - a >= 0.9) ++c.strong;
+            }
+            if (nf == NoteFit::avoid && b - a >= 0.9) ++c.avoid;
+        }
+    c.ratio = all > 0 ? (float) (bad / all) : 0.0f;
+    return c;
 }
 
 juce::String progressionText (const Harmonizer& h)
@@ -319,9 +361,49 @@ void featureTests()
 }
 } // namespace
 
+// Para afinar el motor: cuánto choca lo cantado con los acordes, en todos los géneros y melodías.
+struct BenchResult { double clash = 0; int strong = 0, avoid = 0, notHome = 0; };
+BenchResult bench (const juce::String& only, bool print)
+{
+    struct T { const char* name; const std::vector<SungNote>* tune; };
+    const T tunes[] = { { "menor", &minorTune }, { "mayor", &majorTune }, { "estrellita", &twinkle }, { "tarde", &lateTune },
+                        { "gancho", &minorHook }, { "sincopa", &syncoTune } };
+    double total = 0;
+    int strong = 0, avoid = 0, count = 0, notHome = 0;
+    for (int g = 0; g < numGenres(); ++g)
+    {
+        if (only.isNotEmpty() && juce::String (genre (g).def->id) != only) continue;
+        for (auto& t : tunes)
+        {
+            Harmonizer h;
+            h.setSettings (defaultsFor (g));
+            h.setNotes (*t.tune, { bpm, 4, 0.0 });
+            h.solve();
+            const auto c = clashOf (h);
+            total += c.ratio;
+            strong += c.strong;
+            avoid += c.avoid;
+            ++count;
+            // las melodías terminan en la tónica: el último acorde también
+            if (h.numSlots() > 0 && h.chordAt (h.numSlots() - 1).root != h.key().tonic) ++notHome;
+            if (print) std::cout << "  " << (genre (g).name (true) + " " + t.name).paddedRight (' ', 22) << juce::String (c.ratio, 2) << "  "
+                      << juce::String (c.strong) << " " << juce::String (c.avoid) << "   " << progressionText (h) << "\n";
+        }
+    }
+    BenchResult r { total / juce::jmax (1, count), strong, avoid, notHome };
+    std::cout << "  choque medio " << juce::String (r.clash, 3) << ", notas largas fuera " << strong
+              << ", notas largas a evitar " << avoid << ", finales fuera de casa " << notHome << "\n";
+    return r;
+}
+
 int main (int argc, char** argv)
 {
     show = argc > 1 && juce::String (argv[1]) == "--show";
+    if (argc > 1 && juce::String (argv[1]) == "--bench")
+    {
+        bench (argc > 2 ? juce::String (argv[2]) : juce::String(), true);
+        return 0;
+    }
     std::cout << "== Generos\n";
     for (int g = 0; g < numGenres(); ++g)
     {
@@ -329,6 +411,14 @@ int main (int argc, char** argv)
         checkGenre (g, majorTune, "mayor");
     }
     featureTests();
+
+    // que lo cantado mande: 6 melodías × 20 géneros (umbral con margen sobre lo medido al afinar: 15 notas a evitar)
+    std::cout << "\n== Melodia contra acordes\n";
+    const auto b = bench ({}, false);
+    expect (b.avoid <= 22, "notas largas a evitar: " + juce::String (b.avoid));
+    expect (b.strong <= 8, "notas largas en tiempo fuerte fuera del acorde: " + juce::String (b.strong));
+    expect (b.notHome == 0, "finales fuera de la tonica: " + juce::String (b.notHome));
+    expect (b.clash < 0.02, "choque medio " + juce::String (b.clash, 3));
     std::cout << "\n" << (failures == 0 ? juce::String ("OK") : juce::String (failures) + " fallas") << "\n";
     return failures == 0 ? 0 : 1;
 }
