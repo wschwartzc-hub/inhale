@@ -95,7 +95,7 @@ struct State
     std::array<float, 4> knobs { 0.5f, 0.55f, 0.6f, 0.7f };
     std::array<float, 4> send { 0.15f, 0.3f, 0.45f, 0.75f };
     juce::String preset;
-    juce::Colour panel { 0xff3e4c46 };
+    juce::Colour panel { 0xff4d4f51 };   // gris neutro (INHALE es pizarra azulada)
 };
 
 const exhale::Effect& effectOf (const Region& r) { return catalog()[(size_t) r.family].fx[(size_t) r.effect]; }
@@ -845,7 +845,7 @@ int main (int argc, char* argv[])
 
     // variantes de color del panel (mismo estado que el eco)
     const std::pair<const char*, juce::uint32> colours[] = {
-        { "verde", 0xff3e4c46 }, { "grafito", 0xff4a4642 }, { "vino", 0xff523f43 }, { "pizarra", 0xff424f59 } };
+        { "gris-claro", 0xff5e6062 }, { "gris", 0xff4d4f51 }, { "gris-oscuro", 0xff3a3b3d }, { "pizarra", 0xff424f59 } };
     for (auto& [name, argb] : colours)
     {
         auto s = eco;
