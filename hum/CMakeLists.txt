@@ -102,3 +102,25 @@ if (INHALE_BUILD_TESTS)
         juce::juce_recommended_config_flags
         juce::juce_recommended_warning_flags)
 endif()
+
+# ---------------------------------------------------------------------------------------------
+# Sonido de prueba (piano, piano eléctrico, pad, cuerdas, órgano y pluck): lo usa el plugin.
+#   HumSynthCheck            revisa los 6 sonidos a 44.1 y 96 kHz
+#   HumSynthCheck carpeta    además guarda un WAV por sonido
+set(HUM_SYNTH Source/synth/PreviewSynth.cpp)
+# Prueba del sonido de prueba (genera WAV para escucharlo).
+if (INHALE_BUILD_TESTS)
+    juce_add_console_app(HumSynthCheck PRODUCT_NAME "HumSynthCheck")
+    target_sources(HumSynthCheck PRIVATE tests/SynthCheck.cpp Source/synth/PreviewSynth.cpp)
+    target_include_directories(HumSynthCheck PRIVATE Source)
+    target_compile_definitions(HumSynthCheck PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_STANDALONE_APPLICATION=1)
+    if (MSVC)
+        target_compile_options(HumSynthCheck PRIVATE /utf-8)
+    endif()
+    target_link_libraries(HumSynthCheck PRIVATE
+        juce::juce_audio_basics
+        juce::juce_audio_formats
+        juce::juce_dsp
+        juce::juce_recommended_config_flags
+        juce::juce_recommended_warning_flags)
+endif()
