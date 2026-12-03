@@ -44,6 +44,29 @@ set(HUM_ANALYSIS
     Source/analysis/Pitch.cpp
     Source/analysis/Notes.cpp)
 
+set(HUM_ENGINE
+    Source/engine/Colors.cpp
+    Source/engine/Harmonizer.cpp
+    Source/engine/Voicing.cpp
+    Source/engine/Performance.cpp)
+
+# ---------------------------------------------------------------------------------------------
+# Prueba del motor de armonía en los 20 géneros (HumEngineCheck --show muestra lo que propone).
+if (INHALE_BUILD_TESTS)
+    juce_add_console_app(HumEngineCheck PRODUCT_NAME "HumEngineCheck")
+    target_sources(HumEngineCheck PRIVATE tests/EngineCheck.cpp ${HUM_CORE} ${HUM_ANALYSIS} ${HUM_ENGINE})
+    target_include_directories(HumEngineCheck PRIVATE Source)
+    target_compile_definitions(HumEngineCheck PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_STANDALONE_APPLICATION=1)
+    if (MSVC)
+        target_compile_options(HumEngineCheck PRIVATE /utf-8)
+    endif()
+    target_link_libraries(HumEngineCheck PRIVATE
+        juce::juce_audio_basics
+        juce::juce_dsp
+        juce::juce_recommended_config_flags
+        juce::juce_recommended_warning_flags)
+endif()
+
 # ---------------------------------------------------------------------------------------------
 # Prueba del análisis de la voz con tarareos sintéticos (o: HumAnalysisCheck toma.wav).
 if (INHALE_BUILD_TESTS)
