@@ -188,4 +188,99 @@ or let it play in place with **IN**. Download the macOS (.dmg/.pkg) or Windows (
 
 ---
 
+# HUM · De la voz a los acordes
+
+**ECO Audio** · VST3 / Audio Unit / app independiente · macOS y Windows · interfaz en español e inglés
+
+El tercer plugin de ECO Audio, para cuando tienes la idea en la cabeza pero no encuentras los acordes. Canta o
+tararea la melodía y HUM la convierte en acordes MIDI (de 2 a 5 voces), con su bajo y tu melodía, en el género
+que elijas. Su código está en `hum/` y comparte con INHALE y EXHALE la grabación de la toma y las piezas de la
+interfaz.
+
+- **Qué cantas:** la **MELODÍA** (HUM arma los acordes que la acompañan), la **NOTA ALTA** de cada acorde, el
+  **BAJO**, un tarareo largo por **ACORDE**, o **CAPAS**: voz por voz, hasta 4, y HUM las junta en el acorde real
+  más cercano.
+- **20 géneros con 1144 progresiones ganadoras:** pop, trap, R&B, neo-soul, reggaetón, dembow, afrobeats,
+  amapiano, house, lo-fi, gospel, drill, bachata, corridos, salsa, balada, EDM, cine, jazz y rock. Cada género
+  trae su vocabulario de acordes, sus ritmos y sus valores. Lo que cantas manda: HUM evita las notas que
+  chocan y el género decide entre los acordes que encajan.
+- **3 opciones por acorde** (**SEGURA**, **CON COLOR** y **ATREVIDA**) con su encaje en %, el teclado con tu nota
+  y una línea que explica por qué funciona. **FIJAR**, **MÁS COMO ESTE**, **SORPRÉNDEME** y **FAVORITA** (MÍAS).
+- **PROGRESIONES:** las del género ordenadas por cuánto encajan con lo que cantaste; un clic la pone sobre tu toma.
+- **Arreglo:** **VOCES**, **DISPOSICIÓN** (cerrada, abierta, amplia), **REGISTRO**, **CAMBIO** (cada 2 compases,
+  1, 1/2 o 1/4), **RITMO** (sostenido, tu voz, el del género, arpegio, rasgueo, stabs), **COLOR**, **RIQUEZA**
+  (de tríadas a 13ª), **HUMANIZAR** y **SWING**. El tono sale de lo que cantas o lo fijas tú.
+- **Al DAW:** arrastra los **ACORDES**, el **BAJO**, la **MELODÍA** o **TODO** (un MIDI con 3 pistas) a FL Studio o
+  a cualquier DAW. Con **MIDI** encendido, HUM además manda las notas al DAW (canales 1, 2 y 3) mientras suena.
+- **Sonido de prueba** (piano, piano eléctrico, pad, cuerdas, órgano y pluck): con **IN** los acordes suenan en
+  la línea de tiempo del DAW; **ESCUCHAR** toca tu voz con los acordes sin darle play al DAW.
+- 45 presets de fábrica, presets propios, y todo (la toma, las notas y los acordes elegidos o fijados) se guarda
+  con tu proyecto.
+
+![HUM](docs/hum.png)
+
+## Instalar HUM
+
+Descarga el instalador de la Release **HUM x.y.z** en la [página de versiones](../../releases) (o, mientras no
+haya una, de la pestaña **Actions** → la última ejecución de «Compilar HUM» → *Artifacts*):
+
+| Sistema | Archivo | Qué instala |
+|---|---|---|
+| macOS 11 o más nuevo (Apple Silicon e Intel) | `HUM-x.y.z-macOS.dmg` → «Instalar HUM.pkg» | VST3, Audio Unit y app |
+| Windows 10/11 (64 bits) | `HUM-x.y.z-Windows-Setup.exe` | VST3 y app (con acceso en el menú Inicio) |
+
+Se instala aparte de INHALE y EXHALE, y los instaladores funcionan igual que los de ellos (ver arriba).
+
+## Cómo se usa HUM
+
+1. Pon HUM como efecto en una pista con tu micrófono (o en cualquier pista: también puedes soltar un audio de
+   tu voz en la pantalla **VOZ**). Si quieres que HUM toque otro instrumento en vivo, enciende **MIDI**; en FL
+   Studio, en la configuración del plugin (rueda dentada) elige un puerto de salida MIDI y pon el mismo puerto
+   de entrada en el instrumento.
+2. Elige **¿QUÉ CANTAS?** y el **GÉNERO**.
+3. Pulsa **REC**, dale play a tu DAW y canta (pulsa REC otra vez para terminar). Sin DAW, graba al momento.
+4. HUM muestra tus notas en **VOZ** (arrastra una nota arriba o abajo para corregirla) y los acordes en
+   **ACORDES**. Haz clic en un acorde para oírlo y ver sus 3 opciones; doble clic lo fija.
+5. Prueba otras **PROGRESIONES**, el **COLOR**, la **RIQUEZA** y el **RITMO**, y escucha con **ESCUCHAR** o con
+   **IN** encendido al darle play.
+6. Arrastra **ACORDES**, **BAJO**, **MELODÍA** o **TODO** al DAW (un clic guarda el archivo y te lo muestra).
+
+## Compilar HUM
+
+Se compila junto con los otros con los mismos comandos de arriba (solo HUM: `--target Hum_VST3 Hum_Standalone`,
+y en Mac también `Hum_AU`). Los plugins quedan en `build/hum/Hum_artefacts/Release`.
+
+Pruebas:
+
+```bash
+cmake -S . -B build -DINHALE_BUILD_TESTS=ON
+cmake --build build --target HumGenreCheck HumAnalysisCheck HumEngineCheck HumSynthCheck HumTests
+build/hum/HumGenreCheck_artefacts/Release/HumGenreCheck        # los 20 géneros y sus 1144 progresiones
+build/hum/HumAnalysisCheck_artefacts/Release/HumAnalysisCheck  # de un tarareo a notas (o: … toma.wav)
+build/hum/HumEngineCheck_artefacts/Release/HumEngineCheck      # el motor de armonía (--show, --bench)
+build/hum/HumSynthCheck_artefacts/Release/HumSynthCheck        # el sonido de prueba (… carpeta = WAVs)
+build/hum/HumTests_artefacts/Release/HumTests --shots capturas # el plugin entero y capturas
+```
+
+`HumEngineCheck --bench` mide, con 6 melodías en los 20 géneros, cuántas notas cantadas chocan con los acordes;
+sirve para afinar el motor sin perder lo ganado.
+
+Instaladores: `bash installer/build_mac_installer.sh hum` en una Mac, e `installer/hum/windows/hum.iss` con Inno
+Setup 6 en Windows. Los textos, fondos e íconos de HUM están en `installer/hum/` y en `hum/Resources/icon.png`.
+
+## Publicar una versión de HUM
+
+Igual que EXHALE: cambia la versión en `hum/CMakeLists.txt` (`project(Hum VERSION x.y.z)`) y súbela a la rama
+principal. «Compilar HUM» prueba los dos instaladores y, si todo pasa, publica la Release **HUM x.y.z** (etiqueta
+`hum-vx.y.z`), sin marcarla como «la última». El nombre y el identificador de HUM están en `hum/product.env`.
+
+**English:** HUM turns what you sing or hum into MIDI chords (2 to 5 voices) with bass and melody, in the genre
+you pick (20 genres, 1144 winning progressions). Sing the melody, the top note, the bass, one long hum per
+chord, or several layered voices; get 3 options per chord (safe, with colour, bold), lock the ones you like, try
+the genre's progressions sorted by how well they fit, hear it with the built-in preview sound and drag the MIDI
+(chords, bass, melody or all) into FL Studio or any DAW. Download the macOS (.dmg/.pkg) or Windows (.exe)
+installer from the **HUM x.y.z** release (tag `hum-vx.y.z`) on the releases page.
+
+---
+
 Letra Jost (SIL Open Font License) · VST is a trademark of Steinberg Media Technologies GmbH.

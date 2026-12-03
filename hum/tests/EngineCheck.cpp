@@ -352,6 +352,27 @@ void featureTests()
     }
     std::cout << "  capas:     " << progressionText (h) << "\n";
 
+    // una toma larga (64 compases, un acorde cada 1/4 de compás): sigue siendo rápido
+    {
+        std::vector<SungNote> longTune;
+        for (int r = 0; r < 8; ++r)
+            for (auto n : majorTune) { n.start += r * 32.0 * 60.0 / bpm; n.end += r * 32.0 * 60.0 / bpm; longTune.push_back (n); }
+        auto sl = s;
+        sl.mode = SingMode::melody;
+        sl.change = 3;
+        h.setSettings (sl);
+        h.setNotes (longTune, { bpm, 4, 0.0 });
+        const auto t0 = juce::Time::getMillisecondCounterHiRes();
+        h.solve();
+        const auto ms = juce::Time::getMillisecondCounterHiRes() - t0;
+        const auto t1 = juce::Time::getMillisecondCounterHiRes();
+        const auto perf = h.performance();
+        const auto msPerf = juce::Time::getMillisecondCounterHiRes() - t1;
+        std::cout << "  toma larga: " << h.numSlots() << " tramos en " << juce::String (ms, 1) << " ms (+ "
+                  << juce::String (msPerf, 1) << " ms el ritmo)\n";
+        expect (h.numSlots() >= 250 && ms < 250.0 && msPerf < 100.0, "toma larga: " + juce::String (ms, 1) + " ms");
+    }
+
     // la toma empieza a mitad de canción (compás 9): los tramos caen en los compases del DAW
     s.mode = SingMode::melody;
     h.setSettings (s);

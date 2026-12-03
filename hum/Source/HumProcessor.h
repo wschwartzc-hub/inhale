@@ -201,6 +201,8 @@ private:
     bool dirty = false;
     juce::uint32 dirtySince = 0;
     double lastBpm = 0;
+    double lastRebuildMs = 0;               // lo que tardó el último cálculo de la armonía
+    juce::uint32 lastRebuildAt = 0;
     int lastNumerator = 4;
     juce::Random random;
 

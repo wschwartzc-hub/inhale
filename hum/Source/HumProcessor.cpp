@@ -681,6 +681,12 @@ std::vector<SungNote> HumProcessor::collectNotes() const
 
 void HumProcessor::rebuild()
 {
+    const auto t0 = juce::Time::getMillisecondCounterHiRes();
+    struct Timing
+    {
+        HumProcessor& p; double t0;
+        ~Timing() { p.lastRebuildMs = juce::Time::getMillisecondCounterHiRes() - t0; p.lastRebuildAt = juce::Time::getMillisecondCounter(); }
+    } timing { *this, t0 };
     harm.setSettings (currentSettings());
     harm.setNotes (collectNotes(), currentGrid());
     harm.solve();
@@ -1086,7 +1092,12 @@ void HumProcessor::timerCallback()
     collectAnalysis();
 
     if (std::abs (getBpm() - lastBpm) > 0.01 || beatsPerBar() != lastNumerator) harmonyChanged.store (true);
-    if (harmonyChanged.exchange (false)) rebuild();
+    // mientras giras una perilla con una toma muy larga, no recalcula en cada vuelta del timer
+    if (harmonyChanged.load() && now - lastRebuildAt >= (juce::uint32) juce::jmin (250.0, 2.0 * lastRebuildMs))
+    {
+        harmonyChanged.store (false);
+        rebuild();
+    }
     if (userEdited.exchange (false)) setPresetName (presetName, true);
 
     // borra las instantáneas viejas (el audio ya no puede estar leyéndolas)
