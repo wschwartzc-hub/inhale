@@ -169,11 +169,13 @@ se vuelve a generar con `node installer/art/render.mjs exhale` y `python3 instal
 
 ## Publicar una versión de EXHALE
 
-1. Cambia la versión en `exhale/CMakeLists.txt` (`project(Exhale VERSION x.y.z)`) y sube el cambio.
-2. Sube la etiqueta `exhale-vx.y.z` (con esa misma versión). GitHub Actions («Compilar EXHALE») compila,
-   prueba los dos instaladores (instala, valida con pluginval y auval, desinstala) y, si todo pasa, publica la
-   Release **EXHALE x.y.z** con el .dmg, el .pkg y el .exe. Las etiquetas `vx.y.z` siguen siendo de INHALE, y
-   la Release de EXHALE no se marca como «la última» para que el enlace de descarga de INHALE no cambie.
+1. Cambia la versión en `exhale/CMakeLists.txt` (`project(Exhale VERSION x.y.z)`) y sube el cambio a la rama
+   principal.
+2. GitHub Actions («Compilar EXHALE») compila, prueba los dos instaladores (instala, valida con pluginval y
+   auval, desinstala) y, si todo pasa, publica la Release **EXHALE x.y.z** (etiqueta `exhale-vx.y.z`) con el
+   .dmg, el .pkg y el .exe. Una versión que ya está publicada no se vuelve a publicar. (También funciona
+   subiendo una etiqueta `exhale-vx.y.z`.) Las etiquetas `vx.y.z` siguen siendo de INHALE, y la Release de
+   EXHALE no se marca como «la última» para que el enlace de descarga de INHALE no cambie.
 
 El nombre y el identificador de EXHALE están en `exhale/product.env`; el contacto, la licencia y los secretos
 de firma con Apple son los mismos de INHALE.

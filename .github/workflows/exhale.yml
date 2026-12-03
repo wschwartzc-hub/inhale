@@ -1,8 +1,8 @@
 name: Compilar EXHALE
 
 # Lo mismo que «Compilar INHALE» (build.yml), para EXHALE: pruebas, instaladores de macOS y Windows
-# (instalados y validados con auval y pluginval) y, con una etiqueta exhale-vX.Y.Z, la Release de EXHALE.
-# Corre con cada push, al crear una etiqueta exhale-vX.Y.Z o a mano.
+# (instalados y validados con auval y pluginval) y la Release de EXHALE cuando la versión de exhale/CMakeLists.txt
+# llega a la rama principal sin estar publicada. Corre con cada push, con una etiqueta exhale-vX.Y.Z o a mano.
 on:
   push:
     branches: ['**']
@@ -210,11 +210,12 @@ jobs:
           if (Test-Path "$env:ProgramFiles\ECO Audio\EXHALE\EXHALE.exe") { throw "La app sigue instalada" }
           Write-Host "Desinstalado correctamente"
 
-  # Publica la Release de EXHALE cuando todo pasa con una etiqueta exhale-vX.Y.Z (la de INHALE usa vX.Y.Z).
-  # No se marca como «la última versión» del repositorio: ese enlace sigue siendo el de INHALE.
+  # Publica la Release exhale-vX.Y.Z cuando todo pasa en la rama principal y esa versión de EXHALE aún no está
+  # publicada (o con una etiqueta exhale-vX.Y.Z). Las etiquetas vX.Y.Z son de INHALE. La Release de EXHALE no se
+  # marca como «la última versión» del repositorio: ese enlace sigue siendo el de INHALE.
   release:
     name: Publicar Release
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/exhale-v')
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/exhale-v') || github.ref_name == github.event.repository.default_branch)
     needs: [tests, macos, windows]
     runs-on: ubuntu-latest
     permissions:
@@ -222,23 +223,36 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Versión
+      - name: ¿Versión nueva?
         id: ver
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           VERSION="$(sed -nE 's/^project\(Exhale VERSION ([0-9.]+).*/\1/p' exhale/CMakeLists.txt)"
-          if [ "$GITHUB_REF_NAME" != "exhale-v$VERSION" ]; then
-            echo "::error::La etiqueta $GITHUB_REF_NAME no coincide con la versión de exhale/CMakeLists.txt ($VERSION): usa exhale-v$VERSION."
-            exit 1
-          fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            if [ "$GITHUB_REF_NAME" != "exhale-v$VERSION" ]; then
+              echo "::error::La etiqueta $GITHUB_REF_NAME no coincide con la versión de exhale/CMakeLists.txt ($VERSION): usa exhale-v$VERSION."
+              exit 1
+            fi
+            echo "tag=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"; echo "publish=true" >> "$GITHUB_OUTPUT"
+          elif gh release view "exhale-v$VERSION" >/dev/null 2>&1; then
+            echo "EXHALE exhale-v$VERSION ya está publicado; para publicar otra, sube la versión en exhale/CMakeLists.txt."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=exhale-v$VERSION" >> "$GITHUB_OUTPUT"; echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - uses: actions/download-artifact@v4
+        if: steps.ver.outputs.publish == 'true'
         with:
           path: dist
 
       - uses: softprops/action-gh-release@v2
+        if: steps.ver.outputs.publish == 'true'
         with:
-          tag_name: ${{ github.ref_name }}
+          tag_name: ${{ steps.ver.outputs.tag }}
+          target_commitish: ${{ github.sha }}
           name: EXHALE ${{ steps.ver.outputs.version }}
           body_path: installer/exhale/release-notes.md
           make_latest: 'false'
