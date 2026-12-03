@@ -424,8 +424,12 @@ Buffer distantFx (const Buffer& in, const Context& ctx)
     const auto m = monoOf (softCopy (direct, msLen (ctx, 3.0)));                  // las reflexiones no arrancan con clic
     const float mRms = rms (direct);
 
+    // la sala sigue sonando después de la palabra (inserción más larga que la región: el render la suma)
+    const int extra = juce::jmin (ctx.tailSamples(), ctx.samples (0.25 + 0.9 * room));
+    const int total = n + extra;
+
     // primeras reflexiones: más tarde cuanto más grande la sala, más fuertes cuanto más lejos
-    auto wet = make (n);
+    auto wet = make (total);
     const double scale = 0.7 + 0.9 * room;
     const double tapsL[] = { 7.1, 11.3, 17.9, 23.3, 31.7, 41.9 }, tapsR[] = { 8.3, 13.7, 19.1, 27.1, 35.3, 47.3 };
     for (int c = 0; c < 2; ++c)
@@ -436,13 +440,14 @@ Buffer distantFx (const Buffer& in, const Context& ctx)
         {
             const int d = msLen (ctx, (c == 0 ? tapsL[k] : tapsR[k]) * scale);
             const float s = (k % 2 == 0 ? 1.0f : 0.85f) * g;
-            for (int i = d; i < n; ++i) y[i] += s * m[(size_t) (i - d)];
+            for (int i = d; i < juce::jmin (total, n + d); ++i) y[i] += s * m[(size_t) (i - d)];
         }
         OnePoleLP lp;
         lp.set (sr, lpHz * 0.7);
-        for (int i = 0; i < n; ++i) y[i] = lp.process (y[i]);
+        for (int i = 0; i < total; ++i) y[i] = lp.process (y[i]);
     }
-    float er = rms (wet);
+    const int win = juce::jmin (total, juce::jmax (n, ctx.samples (0.3)));      // los niveles se miden aquí
+    float er = rms (wet, 0, win);
     if (er > 1.0e-6f) wet.applyGain (mRms / er * room * (0.35f + 0.65f * dist) * 0.8f);
 
     // sala corta
@@ -453,20 +458,21 @@ Buffer distantFx (const Buffer& in, const Context& ctx)
     s.modulation = 0.15f;
     s.diffusion = 0.8f;
     s.seed = ctx.seed;
-    auto tail = reverb (m, n, sr, s);
-    const float tr = rms (tail);
+    auto tail = reverb (m, total, sr, s);
+    const float tr = rms (tail, 0, win);
     if (tr > 1.0e-6f) tail.applyGain (mRms / tr * room * (0.25f + 0.75f * dist));
-    addFrom (wet, 0, tail, 0, n, 1.0f, 1.0f);
+    addFrom (wet, 0, tail, 0, total, 1.0f, 1.0f);
     setWidth (wet, 1.6f * width);                                                   // ANCHO de la sala
-    fadeOut (wet, juce::jmin (n / 3, msLen (ctx, 40.0)));                           // la sala se corta con la región
+    fadeOut (wet, juce::jmin (extra / 2 + 1, msLen (ctx, 60.0)));                   // el final de la cola, sin corte
 
-    auto out = direct;
+    auto out = padded (direct, total);
     out.applyGain (dbToGain (-(2.0f + 10.0f * dist)));
-    addFrom (out, 0, wet, 0, n, 1.0f, 1.0f);
+    addFrom (out, 0, wet, 0, total, 1.0f, 1.0f);
     tiltBuffer (out, 0.5f + 0.6f * (tone - 0.5f), sr);
 
-    // nivel: más bajo cuanto más lejos (−1 .. −7 dB)
-    matchRms (out, in, 24.0f);
+    // nivel (medido en la palabra): más bajo cuanto más lejos (−1 .. −7 dB)
+    const float a = rms (in), b = rms (out, 0, n);
+    if (a > 1.0e-6f && b > 1.0e-6f) out.applyGain (juce::jlimit (dbToGain (-24.0f), dbToGain (24.0f), a / b));
     out.applyGain (dbToGain (-(1.0f + 6.0f * dist)));
     return out;
 }
