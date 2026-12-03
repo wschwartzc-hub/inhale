@@ -40,6 +40,27 @@ set(HUM_CORE
     Source/genres/Genres.cpp
     ${HUM_GENRE_DATA})
 
+set(HUM_ANALYSIS
+    Source/analysis/Pitch.cpp
+    Source/analysis/Notes.cpp)
+
+# ---------------------------------------------------------------------------------------------
+# Prueba del análisis de la voz con tarareos sintéticos (o: HumAnalysisCheck toma.wav).
+if (INHALE_BUILD_TESTS)
+    juce_add_console_app(HumAnalysisCheck PRODUCT_NAME "HumAnalysisCheck")
+    target_sources(HumAnalysisCheck PRIVATE tests/AnalysisCheck.cpp Source/theory/Theory.cpp ${HUM_ANALYSIS})
+    target_include_directories(HumAnalysisCheck PRIVATE Source)
+    target_compile_definitions(HumAnalysisCheck PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_STANDALONE_APPLICATION=1)
+    if (MSVC)
+        target_compile_options(HumAnalysisCheck PRIVATE /utf-8)
+    endif()
+    target_link_libraries(HumAnalysisCheck PRIVATE
+        juce::juce_audio_formats
+        juce::juce_dsp
+        juce::juce_recommended_config_flags
+        juce::juce_recommended_warning_flags)
+endif()
+
 # ---------------------------------------------------------------------------------------------
 # Comprobación de la teoría y de la biblioteca de géneros (compila en segundos).
 #   HumGenreCheck                 todo
