@@ -11,10 +11,15 @@ namespace design
     inline constexpr int W = 1280, H = 910;
 }
 
+// Color del panel: cada plugin de la familia puede tener el suyo (EXHALE lo define en su CMake).
+#ifndef ECO_PANEL_ARGB
+ #define ECO_PANEL_ARGB 0xff424f59
+#endif
+
 namespace col
 {
     inline const juce::Colour bg       { 0xff0d1013 };
-    inline const juce::Colour panel    { 0xff424f59 };
+    inline const juce::Colour panel    { (juce::uint32) ECO_PANEL_ARGB };
     inline const juce::Colour ink      { 0xffd4cebb };   // serigrafía crema
     inline const juce::Colour inkHi    { 0xfff0ede4 };
     inline const juce::Colour lcd      { 0xffcfc9b6 };

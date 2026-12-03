@@ -149,3 +149,10 @@ if (INHALE_BUILD_TESTS)
         juce::juce_recommended_config_flags
         juce::juce_recommended_warning_flags)
 endif()
+
+# ---------------------------------------------------------------------------------------------
+# EXHALE (throws de efecto sobre palabras): plugin hermano, comparte la toma, los ritmos y las piezas de la interfaz.
+option(ECO_BUILD_EXHALE "Compilar también EXHALE" ON)
+if (ECO_BUILD_EXHALE)
+    add_subdirectory(exhale)
+endif()

@@ -3,12 +3,17 @@
 
 namespace inhale
 {
+// Cada plugin guarda su configuración en su carpeta (EXHALE define ECO_APP_NAME en su CMake).
+#ifndef ECO_APP_NAME
+ #define ECO_APP_NAME "INHALE"
+#endif
+
 juce::PropertiesFile::Options appSettings()
 {
     juce::PropertiesFile::Options o;
-    o.applicationName     = "INHALE";
+    o.applicationName     = ECO_APP_NAME;
     o.filenameSuffix      = ".settings";
-    o.folderName          = "ECO Audio/INHALE";
+    o.folderName          = "ECO Audio/" ECO_APP_NAME;
     o.osxLibrarySubFolder = "Application Support";
     o.storageFormat       = juce::PropertiesFile::storeAsXML;
     o.processLock         = nullptr;

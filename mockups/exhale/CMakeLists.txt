@@ -32,7 +32,8 @@ juce_add_binary_data(InhaleAssets
         ${ROOT}/Resources/fonts/Jost-Medium.ttf)
 
 juce_add_console_app(ExhaleMockup PRODUCT_NAME "ExhaleMockup")
-target_sources(ExhaleMockup PRIVATE Mockup.cpp Catalog.cpp ui/Theme.cpp)
+target_sources(ExhaleMockup PRIVATE Mockup.cpp ${ROOT}/exhale/Source/Catalog.cpp ui/Theme.cpp)
+target_include_directories(ExhaleMockup PRIVATE ${ROOT}/exhale/Source)
 target_compile_definitions(ExhaleMockup PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
 target_link_libraries(ExhaleMockup PRIVATE
     InhaleAssets
