@@ -25,7 +25,7 @@ std::shared_ptr<Take> resampleTake (const Take& src, double newRate)
     t->sampleRate = newRate;
     t->timelineSec = src.timelineSec;
     const double ratio = src.sampleRate / newRate;
-    const int outLen = (int) std::floor (src.length() / ratio);
+    const int outLen = (int) std::floor ((double) src.length() / ratio);
     t->audio.setSize (2, juce::jmax (1, outLen));
     for (int c = 0; c < 2; ++c)
     {
@@ -69,7 +69,6 @@ std::optional<Chord> chordFromString (const juce::String& s)
     return c;
 }
 
-std::atomic<int> snapshotIds { 0 };
 } // namespace
 
 // =============================================================================================

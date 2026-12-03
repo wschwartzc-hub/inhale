@@ -145,7 +145,7 @@ PitchTrack trackPitch (const float* samples, int numSamples, double sampleRate, 
             const float et = cum[(size_t) (t + W)] - cum[(size_t) t];
             d[(size_t) t] = juce::jmax (0.0f, e0 + et - 2.0f * a[(size_t) t]);
             running += d[(size_t) t];
-            dn[(size_t) t] = running > 0 ? (float) (d[(size_t) t] * t / running) : 1.0f;
+            dn[(size_t) t] = running > 0 ? (float) ((double) d[(size_t) t] * t / running) : 1.0f;
         }
 
         // cada umbral elige el primer valle bajo el umbral; se suma su probabilidad a priori

@@ -384,7 +384,7 @@ void featureTests()
 
 // Para afinar el motor: cuánto choca lo cantado con los acordes, en todos los géneros y melodías.
 struct BenchResult { double clash = 0; int strong = 0, avoid = 0, notHome = 0; };
-BenchResult bench (const juce::String& only, bool print)
+static BenchResult bench (const juce::String& only, bool print)
 {
     struct T { const char* name; const std::vector<SungNote>* tune; };
     const T tunes[] = { { "menor", &minorTune }, { "mayor", &majorTune }, { "estrellita", &twinkle }, { "tarde", &lateTune },

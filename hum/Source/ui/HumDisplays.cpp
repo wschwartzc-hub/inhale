@@ -150,7 +150,7 @@ void VoiceView::paint (juce::Graphics& g)
                                         : T ("REC LISTO", "REC ARMED");
         else if (recording)
         {
-            const int secs = (int) (rec.recorded() / juce::jmax (1.0, rec.sampleRate()));
+            const int secs = (int) ((double) rec.recorded() / juce::jmax (1.0, rec.sampleRate()));
             left = T ("GRABANDO  ", "RECORDING  ") + juce::String (secs / 60) + ":" + juce::String (secs % 60).paddedLeft ('0', 2);
         }
         else if (shown.empty())
@@ -234,7 +234,7 @@ void VoiceView::paint (juce::Graphics& g)
             const double start = layerStart (l);
             const int f0 = juce::jmax (0, (int) std::floor ((axis.from - start) / bpf) - 1);
             const int f1 = juce::jmin (tr.size(), (int) std::ceil ((axis.to - start) / bpf) + 1);
-            const int stepF = juce::jmax (1, (int) ((f1 - f0) / juce::jmax (1.0f, (x1 - x0) * 1.5f)));
+            const int stepF = juce::jmax (1, (int) ((float) (f1 - f0) / juce::jmax (1.0f, (x1 - x0) * 1.5f)));
             juce::Path curve;
             bool open = false;
             for (int f = f0; f < f1; f += stepF)

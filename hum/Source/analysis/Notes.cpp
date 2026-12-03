@@ -256,7 +256,7 @@ Transcription transcribe (const PitchTrack& tr, const NoteOptions& opt)
         for (int t = sg.first; t <= sg.last; ++t)
         {
             if (p[(size_t) t] <= 0) continue;
-            const double d = p[(size_t) t] - sg.note, wt = 0.2 + tr.prob[(size_t) t];
+            const double d = p[(size_t) t] - (double) sg.note, wt = 0.2 + tr.prob[(size_t) t];
             sum += d * wt; sum2 += d * d * wt; w += wt;
             pr += tr.prob[(size_t) t];
             db += tr.db[(size_t) t];
