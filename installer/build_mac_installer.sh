@@ -155,7 +155,19 @@ chmod +x "$DMG_DIR/Desinstalar $PRODUCT_NAME.command"
 cp "$WORK/gen/Licencias.txt" "$DMG_DIR/Licencias - Licenses.txt"
 
 rm -f "$DMG_OUT"
-hdiutil create -volname "$PRODUCT_NAME $VERSION" -srcfolder "$DMG_DIR" -fs HFS+ -format UDZO -ov "$DMG_OUT" >/dev/null
+# En los Mac de GitHub hdiutil a veces responde "Resource busy" (otro proceso tiene un disco montado);
+# se reintenta unas veces antes de rendirse.
+dmg_ok=0
+for attempt in 1 2 3 4 5; do
+    if hdiutil create -volname "$PRODUCT_NAME $VERSION" -srcfolder "$DMG_DIR" -fs HFS+ -format UDZO -ov "$DMG_OUT" >/dev/null; then
+        dmg_ok=1
+        break
+    fi
+    echo "hdiutil falló (intento $attempt), reintento en $((attempt * 5)) s"
+    rm -f "$DMG_OUT"
+    sleep $((attempt * 5))
+done
+[ "$dmg_ok" = 1 ] || { echo "No pude crear $DMG_OUT"; exit 1; }
 
 if [ -n "${DEVELOPER_ID_APP:-}" ]; then
     codesign --force --timestamp --sign "$DEVELOPER_ID_APP" "$DMG_OUT"
